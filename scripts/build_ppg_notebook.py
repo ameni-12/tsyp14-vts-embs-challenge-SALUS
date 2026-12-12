@@ -26,8 +26,8 @@ Trains the two pulse models SALUS uses on its real sensors (phone camera, MAX301
 | Signal quality | [BUT PPG 2.0.0](https://doi.org/10.13026/tn53-8153), 3,888 smartphone recordings, 50 people, 30 Hz | CC BY 4.0 | good/poor for heart-rate estimation (3-5 annotators) |
 | Irregular rhythm | [MIMIC PERform AF](https://doi.org/10.5281/zenodo.6950488), 35 ICU patients, 125 Hz | ODbL | AF (19) vs non-AF (16), per patient |
 
-**Run:** Settings -> Internet **on** (needs a phone-verified Kaggle account), CPU is enough, then Run all.
-Downloads about 140 MB. Outputs land in `/kaggle/working/salus_ppg/`: two JSON models, `model_card.json`, plots.
+**Run:** CPU is enough. Data: attach the three archives (see the repository instructions) or set Internet **on** (phone-verified account), then Run all.
+Either attach the datasets with "Add Input" (no internet needed) or turn Internet on and it downloads about 140 MB. Outputs land in `/kaggle/working/salus_ppg/`: two JSON models, `model_card.json`, plots.
 Bring that folder back into `models/ppg/` in the repository.
 
 **Honesty rules followed here:** every split is by person, never by window; test people are never
@@ -71,9 +71,29 @@ DOWNLOAD = '''SOURCES = {
     "non_af": "https://zenodo.org/api/records/6950488/files/mimic_perform_non_af_wfdb.zip/content",
 }
 ARCHIVES = {}
+INPUT = Path("/kaggle/input")  # datasets attached with "Add Input" are used first: no internet needed
+PREFIX = {"butppg": ("butppg", "brno"), "af": ("mimic_perform_af",), "non_af": ("mimic_perform_non_af",)}
+
+def attached(name):
+    """Folder (or zip) of this dataset under /kaggle/input, or None."""
+    if not INPUT.exists():
+        return None
+    if name == "butppg":
+        hit = next(INPUT.rglob("quality-hr-ann.csv"), None)
+        if hit is not None:
+            return hit.parent
+    for p in sorted(INPUT.rglob("*")):
+        n = p.name.lower()
+        if n.startswith(PREFIX[name]) and (p.is_dir() or n.endswith(".zip")):
+            return p
+    return None
 
 def fetch(name, url):
-    dest = DATA / f"{name}.zip"
+    found = attached(name)
+    if found is not None and found.is_dir():
+        ARCHIVES[name] = {"url": url, "attached": str(found)}
+        return found
+    dest = found if found is not None else DATA / f"{name}.zip"
     if not dest.exists():
         req = urllib.request.Request(url, headers={"User-Agent": "salus-notebook"})
         with urllib.request.urlopen(req, timeout=300) as r, open(dest, "wb") as f:
