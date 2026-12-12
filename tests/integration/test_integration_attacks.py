@@ -3,10 +3,10 @@
 import pytest
 from integration_lab import Lab, S
 
-from cabinguard.attacks import ATTACKS
-from cabinguard.dms.scenario import load_scenario
-from cabinguard.protocol.bus import to_message
-from cabinguard.protocol.ids import CanId, MrmStatus
+from salus.attacks import ATTACKS
+from salus.dms.scenario import load_scenario
+from salus.protocol.bus import to_message
+from salus.protocol.ids import CanId, MrmStatus
 
 OUTSIDER = ["replay", "spoof", "tamper", "skip_warning", "permit_guess", "flood", "downgrade",
             "fuzz", "silence"]

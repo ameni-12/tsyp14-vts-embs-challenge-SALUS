@@ -3,10 +3,10 @@ import inspect
 import numpy as np
 import pytest
 
-from cabinguard.protocol.ids import Family
-from cabinguard.sensors import camera
-from cabinguard.sensors.camera import HaarAnalyser, LandmarkerAnalyser, WebcamMonitor
-from cabinguard.sensors.face import FaceObservation, FaceTracker
+from salus.protocol.ids import Family
+from salus.sensors import camera
+from salus.sensors.camera import HaarAnalyser, LandmarkerAnalyser, WebcamMonitor
+from salus.sensors.face import FaceObservation, FaceTracker
 
 
 class FakeCapture:

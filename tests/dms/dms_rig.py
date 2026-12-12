@@ -2,11 +2,11 @@
 
 from dms_fake_ecu import FakeEcu
 
-from cabinguard.dms.app import DmsApp
-from cabinguard.dms.scenario import Scenario, load_scenario
-from cabinguard.protocol.bus import Segment, open_bus
-from cabinguard.protocol.ids import STATUS_PERIOD_S, TICK_S, SystemState
-from cabinguard.protocol.interfaces import Evidence, HmiEvent
+from salus.dms.app import DmsApp
+from salus.dms.scenario import Scenario, load_scenario
+from salus.protocol.bus import Segment, open_bus
+from salus.protocol.ids import STATUS_PERIOD_S, TICK_S, SystemState
+from salus.protocol.interfaces import Evidence, HmiEvent
 
 START = 1000.0
 WALL = 1_797_000_000.0

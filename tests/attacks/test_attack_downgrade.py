@@ -1,4 +1,4 @@
-from cabinguard.attacks.downgrade import downgrade
+from salus.attacks.downgrade import downgrade
 
 
 def test_classic_wrong_length_extended_and_remote_frames_do_not_cross(rig, opts):

@@ -5,16 +5,16 @@ import logging
 import pytest
 from boards_cable import Cable
 
-from cabinguard.boards import __main__ as cli
-from cabinguard.boards.link import (
+from salus.boards import __main__ as cli
+from salus.boards.link import (
     SENSOR_KEY_NAME,
     Board,
     Msg,
     ecu_key_check,
     sensor_key_check,
 )
-from cabinguard.boards.provision import ProvisionError, provision
-from cabinguard.protocol.keys import CAN_KEY_NAME, load_or_create_key, state_dir
+from salus.boards.provision import ProvisionError, provision
+from salus.protocol.keys import CAN_KEY_NAME, load_or_create_key, state_dir
 
 KEY = bytes(range(0x40, 0x50))
 OLD_KEY = bytes(range(0x60, 0x70))

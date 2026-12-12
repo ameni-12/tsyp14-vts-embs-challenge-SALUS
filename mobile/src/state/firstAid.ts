@@ -1,5 +1,5 @@
 // First-aid cards shown once the car has stopped. Same wording as the laptop's phone page
-// (src/cabinguard/hmi/static/app.js), shortened from St John Ambulance (UK) first-aid advice:
+// (src/salus/hmi/static/app.js), shortened from St John Ambulance (UK) first-aid advice:
 //   CPR:               https://www.sja.org.uk/first-aid-advice/cpr/
 //   Seizures:          https://www.sja.org.uk/first-aid-advice/seizure/
 //   Recovery position: https://www.sja.org.uk/first-aid-advice/recovery-position/

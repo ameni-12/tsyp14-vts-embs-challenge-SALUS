@@ -2,16 +2,16 @@
 
 import pytest
 
-from cabinguard.dms.vehicle_evidence import (
+from salus.dms.vehicle_evidence import (
     NO_INPUT_FULL_S,
     NO_INPUT_ONSET_S,
     PEDAL_DEADBAND_PCT,
     STEER_DEADBAND_DEG,
     VehicleEvidence,
 )
-from cabinguard.protocol.ids import VEH_STATE_PERIOD_S, VEH_STATE_TIMEOUT_S, Family, VehFlag
-from cabinguard.protocol.interfaces import Hint
-from cabinguard.protocol.messages import VehState
+from salus.protocol.ids import VEH_STATE_PERIOD_S, VEH_STATE_TIMEOUT_S, Family, VehFlag
+from salus.protocol.interfaces import Hint
+from salus.protocol.messages import VehState
 
 T0 = 50.0
 

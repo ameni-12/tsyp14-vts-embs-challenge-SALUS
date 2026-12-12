@@ -10,8 +10,8 @@ import httpx
 import pytest
 from vehicle_fakes import FakeClock, FakeDms
 
-from cabinguard.protocol.bus import Segment, open_bus, to_message
-from cabinguard.protocol.ids import (
+from salus.protocol.bus import Segment, open_bus, to_message
+from salus.protocol.ids import (
     ALERT_S,
     DECEL_CAP_DMS2,
     VERIFICATION_S,
@@ -24,27 +24,27 @@ from cabinguard.protocol.ids import (
     SystemState,
     VehFlag,
 )
-from cabinguard.protocol.keys import (
+from salus.protocol.keys import (
     CAN_KEY_NAME,
     PSAP_KEY_NAME,
     load_or_create_key,
     load_rx_trip,
     state_dir,
 )
-from cabinguard.protocol.messages import MrmAck, VehState
-from cabinguard.protocol.sealed import EmergencyInfo, seal
-from cabinguard.vehicle import node as node_module
-from cabinguard.vehicle.gateway import PsapForwarder
-from cabinguard.vehicle.node import build, run
-from cabinguard.vehicle.psap import create_app
-from cabinguard.vehicle.vehicle_model import control_app
+from salus.protocol.messages import MrmAck, VehState
+from salus.protocol.sealed import EmergencyInfo, seal
+from salus.vehicle import node as node_module
+from salus.vehicle.gateway import PsapForwarder
+from salus.vehicle.node import build, run
+from salus.vehicle.psap import create_app
+from salus.vehicle.vehicle_model import control_app
 
 S = SystemState
 STEP_S = 0.01
 
 
 class Car:
-    """The vehicle side as `python -m cabinguard.vehicle` builds it, plus a DMS and two taps."""
+    """The vehicle side as `python -m salus.vehicle` builds it, plus a DMS and two taps."""
 
     def __init__(self) -> None:
         self.clock = FakeClock()
@@ -317,7 +317,7 @@ async def test_run_loop_keeps_everything_moving_in_real_time(monkeypatch):
 
 
 def test_main_module_builds_on_the_same_wiring():
-    from cabinguard.vehicle import __main__ as entry
+    from salus.vehicle import __main__ as entry
 
     assert entry.build is node_module.build
     assert callable(entry.main)

@@ -4,10 +4,10 @@ import time
 
 import pytest
 
-from cabinguard.protocol.ids import Family
-from cabinguard.protocol.interfaces import Evidence, EvidenceSink, Hint, SampleSink, SensorAdapter
-from cabinguard.sensors import synth
-from cabinguard.sensors.adapters import PhoneSignals, WebcamAdapter
+from salus.protocol.ids import Family
+from salus.protocol.interfaces import Evidence, EvidenceSink, Hint, SampleSink, SensorAdapter
+from salus.sensors import synth
+from salus.sensors.adapters import PhoneSignals, WebcamAdapter
 
 
 class ListSink:

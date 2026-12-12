@@ -1,7 +1,7 @@
 // Expo config plugin: makes the Android build trust the laptop's certificate authority, and
 // nothing else, for TLS.
 //
-// The laptop issues its own server certificate (src/cabinguard/hmi/tls.py). Android apps only
+// The laptop issues its own server certificate (src/salus/hmi/tls.py). Android apps only
 // trust public authorities by default, so the public certificate of the laptop's authority is
 // copied into the build as a raw resource and named as the app's only trust anchor in a
 // network security config. Certificate checking stays on: a server whose certificate does not
@@ -46,7 +46,7 @@ function readAuthority(projectRoot, caCertificate) {
     throw new Error(
       `withLaptopCa: ${source} is missing. Copy the laptop authority's public certificate ` +
         'there first: it is hmi-ca-cert.pem in the laptop state directory ' +
-        '(by default ~/.local/state/cabinguard/). Do not copy hmi-ca-key.pem.',
+        '(by default ~/.local/state/salus/). Do not copy hmi-ca-key.pem.',
     );
   }
   const pem = fs.readFileSync(source, 'utf8');

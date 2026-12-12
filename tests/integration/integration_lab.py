@@ -8,14 +8,14 @@ the gateway for measurements. Nothing in the stack is replaced or weakened.
 
 from integration_stack import CRUISE_ACCEL_PCT, CRUISE_KMH, STEP_S, Stack
 
-from cabinguard.attacks.core import AttackOptions
-from cabinguard.dms.scenario import load_scenario
-from cabinguard.protocol.bus import Segment, open_bus
-from cabinguard.protocol.ids import VERIFICATION_S, CanId, MrmStatus, SystemState
-from cabinguard.protocol.keys import CAN_KEY_NAME, load_or_create_key, state_dir
-from cabinguard.protocol.messages import DmsStatus
-from cabinguard.sensors import synth
-from cabinguard.vehicle.gateway import DMS_TO_CHASSIS
+from salus.attacks.core import AttackOptions
+from salus.dms.scenario import load_scenario
+from salus.protocol.bus import Segment, open_bus
+from salus.protocol.ids import VERIFICATION_S, CanId, MrmStatus, SystemState
+from salus.protocol.keys import CAN_KEY_NAME, load_or_create_key, state_dir
+from salus.protocol.messages import DmsStatus
+from salus.sensors import synth
+from salus.vehicle.gateway import DMS_TO_CHASSIS
 
 S = SystemState
 EVENT_AT_S = 12.0  # ordinary driving before the event in the sensor-level privacy runs

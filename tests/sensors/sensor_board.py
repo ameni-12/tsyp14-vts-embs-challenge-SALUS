@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "boards"))  # the test cable 
 
 from boards_cable import Cable
 
-from cabinguard.boards.link import Decoder, Msg, encode, sensor_key_check
+from salus.boards.link import Decoder, Msg, encode, sensor_key_check
 
 KEY = bytes(range(32))
 OTHER_KEY = bytes(range(1, 33))

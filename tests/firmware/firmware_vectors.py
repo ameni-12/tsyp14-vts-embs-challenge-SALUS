@@ -18,10 +18,10 @@ import random
 import sys
 from collections.abc import Callable
 
-from cabinguard.protocol.ids import DECEL_CAP_DMS2, CanId, RequestType, SystemState
-from cabinguard.protocol.messages import MrmRequest
-from cabinguard.protocol.permit import derive_permit
-from cabinguard.protocol.secure_frame import (
+from salus.protocol.ids import DECEL_CAP_DMS2, CanId, RequestType, SystemState
+from salus.protocol.messages import MrmRequest
+from salus.protocol.permit import derive_permit
+from salus.protocol.secure_frame import (
     FrameError,
     Freshness,
     Receiver,
@@ -29,8 +29,8 @@ from cabinguard.protocol.secure_frame import (
     aes_cmac,
     crc16_ccitt,
 )
-from cabinguard.vehicle import ecu as ecu_module
-from cabinguard.vehicle.ecu import AdasEcu
+from salus.vehicle import ecu as ecu_module
+from salus.vehicle.ecu import AdasEcu
 
 KEY = bytes.fromhex("2b7e151628aed2a6abf7158809cf4f3c")  # the RFC 4493 example key
 OTHER_KEY = bytes(range(16))

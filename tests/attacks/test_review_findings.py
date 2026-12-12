@@ -4,10 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from cabinguard.protocol import keys
-from cabinguard.protocol.ids import CanId, RequestType
-from cabinguard.protocol.permit import check_permit, derive_permit
-from cabinguard.protocol.secure_frame import (
+from salus.protocol import keys
+from salus.protocol.ids import CanId, RequestType
+from salus.protocol.permit import check_permit, derive_permit
+from salus.protocol.secure_frame import (
     FrameError,
     Receiver,
     Reject,

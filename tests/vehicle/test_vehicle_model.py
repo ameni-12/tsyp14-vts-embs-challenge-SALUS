@@ -6,10 +6,10 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from vehicle_fakes import KEY, FakeClock, FakeDms
 
-from cabinguard.protocol.ids import DECEL_CAP_DMS2, VEH_STATE_PERIOD_S, CanId, VehFlag
-from cabinguard.protocol.secure_frame import FRAME_LEN
-from cabinguard.vehicle.ecu import StopCommand
-from cabinguard.vehicle.vehicle_model import (
+from salus.protocol.ids import DECEL_CAP_DMS2, VEH_STATE_PERIOD_S, CanId, VehFlag
+from salus.protocol.secure_frame import FRAME_LEN
+from salus.vehicle.ecu import StopCommand
+from salus.vehicle.vehicle_model import (
     CONTROL_HOST,
     VehicleModel,
     VehStatePublisher,
@@ -188,7 +188,7 @@ def test_vehicle_state_is_published_sealed_every_50_ms():
 
 
 def test_published_state_does_not_open_under_another_key():
-    from cabinguard.protocol.secure_frame import FrameError
+    from salus.protocol.secure_frame import FrameError
 
     publisher = VehStatePublisher(KEY, trip=1, clock=FakeClock())
     (_, data), = publisher.poll(VehicleModel())

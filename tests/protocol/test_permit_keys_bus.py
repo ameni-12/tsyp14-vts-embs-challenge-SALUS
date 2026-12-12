@@ -4,12 +4,12 @@ import stat
 import can
 import pytest
 
-from cabinguard.protocol import bus as bus_module
-from cabinguard.protocol.bus import Segment, is_plain_data_frame, open_bus, to_message
-from cabinguard.protocol.ids import CanId, RequestType
-from cabinguard.protocol.keys import load_or_create_key, load_rx_trip, save_rx_trip
-from cabinguard.protocol.permit import check_permit, derive_permit
-from cabinguard.protocol.secure_frame import FRAME_LEN
+from salus.protocol import bus as bus_module
+from salus.protocol.bus import Segment, is_plain_data_frame, open_bus, to_message
+from salus.protocol.ids import CanId, RequestType
+from salus.protocol.keys import load_or_create_key, load_rx_trip, save_rx_trip
+from salus.protocol.permit import check_permit, derive_permit
+from salus.protocol.secure_frame import FRAME_LEN
 
 KEY = bytes(range(16))
 
@@ -64,7 +64,7 @@ def test_key_file_of_wrong_length_is_refused(tmp_path):
 
 
 def test_twenty_byte_frame_crosses_the_virtual_bus_as_can_fd(monkeypatch):
-    monkeypatch.setenv("CABINGUARD_BUS", "virtual")
+    monkeypatch.setenv("SALUS_BUS", "virtual")
     data = bytes(range(FRAME_LEN))
     with open_bus(Segment.DMS) as tx, open_bus(Segment.DMS) as rx:
         tx.send(to_message(CanId.DMS_STATUS, data))
@@ -74,7 +74,7 @@ def test_twenty_byte_frame_crosses_the_virtual_bus_as_can_fd(monkeypatch):
 
 
 def test_segments_are_isolated_from_each_other(monkeypatch):
-    monkeypatch.setenv("CABINGUARD_BUS", "virtual")
+    monkeypatch.setenv("SALUS_BUS", "virtual")
     with open_bus(Segment.DMS) as tx, open_bus(Segment.CHASSIS) as other:
         tx.send(to_message(CanId.DMS_STATUS, bytes(FRAME_LEN)))
         assert other.recv(timeout=0.1) is None
@@ -86,13 +86,13 @@ def test_to_message_rejects_lengths_that_are_not_valid_can_fd_sizes():
 
 
 def test_unknown_backend_is_refused(monkeypatch):
-    monkeypatch.setenv("CABINGUARD_BUS", "bogus")
+    monkeypatch.setenv("SALUS_BUS", "bogus")
     with pytest.raises(ValueError):
         open_bus(Segment.DMS)
 
 
 def test_segments_are_isolated_on_the_udp_backend(monkeypatch):
-    monkeypatch.setenv("CABINGUARD_BUS", "udp")
+    monkeypatch.setenv("SALUS_BUS", "udp")
     # Test-only groups and ports with the same shape as the real ones (one port per segment):
     # on the real ones a running demo's gateway would forward the frame to the other segment.
     monkeypatch.setattr(bus_module, "_UDP", {Segment.DMS: ("239.74.163.12", 43213),

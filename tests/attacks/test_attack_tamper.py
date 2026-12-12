@@ -1,4 +1,4 @@
-from cabinguard.attacks.tamper import tamper
+from salus.attacks.tamper import tamper
 
 
 def test_bit_flips_in_payload_counter_and_tag_never_reach_the_logic(rig, opts):
@@ -23,7 +23,7 @@ def test_tamper_flags_a_receiver_that_skips_the_tag_check(rig, opts):
         def open(self, frame):
             import struct
 
-            from cabinguard.protocol.secure_frame import FrameError, Reject, crc16_ccitt
+            from salus.protocol.secure_frame import FrameError, Reject, crc16_ccitt
             if len(frame) != 20:
                 raise FrameError(Reject.LENGTH)
             body = struct.pack(">H", 0x1A0) + frame[:7] + frame[9:12]

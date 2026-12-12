@@ -3,7 +3,7 @@
 
 from vehicle_fakes import KEY, FakeClock, FakeDms
 
-from cabinguard.protocol.ids import (
+from salus.protocol.ids import (
     ALERT_S,
     STATUS_PERIOD_S,
     VERIFICATION_S,
@@ -12,8 +12,8 @@ from cabinguard.protocol.ids import (
     ReasonCode,
     SystemState,
 )
-from cabinguard.protocol.messages import MrmAck
-from cabinguard.vehicle.ecu import AdasEcu
+from salus.protocol.messages import MrmAck
+from salus.vehicle.ecu import AdasEcu
 
 S = SystemState
 

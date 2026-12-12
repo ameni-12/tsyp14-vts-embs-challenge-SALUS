@@ -6,8 +6,8 @@ import stat
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from cabinguard.hmi.tls import ensure_certificate, pairing_url
-from cabinguard.protocol.keys import state_dir
+from salus.hmi.tls import ensure_certificate, pairing_url
+from salus.protocol.keys import state_dir
 
 
 def _sans(cert_path):
@@ -73,7 +73,7 @@ def test_loose_permissions_force_a_new_key():
 
 
 def test_token_is_128_bits_url_safe():
-    from cabinguard.hmi.tls import make_token
+    from salus.hmi.tls import make_token
 
     token = make_token()
     assert len(token) == 22
@@ -84,7 +84,7 @@ def test_token_is_128_bits_url_safe():
 def test_qr_code_is_printed_with_the_url():
     import io
 
-    from cabinguard.hmi.tls import print_pairing
+    from salus.hmi.tls import print_pairing
 
     out = io.StringIO()
     print_pairing("https://192.168.1.20:8443/#abc", out)
@@ -94,7 +94,7 @@ def test_qr_code_is_printed_with_the_url():
 
 
 def test_lan_addresses_are_ip_literals_without_loopback():
-    from cabinguard.hmi.tls import lan_addresses
+    from salus.hmi.tls import lan_addresses
 
     for address in lan_addresses():
         ip = ipaddress.ip_address(address)
@@ -121,7 +121,7 @@ def _verify_as_app(ca_path, cert_path, address):
 
 
 def test_authority_is_a_ca_that_signs_only_server_certificates():
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     ca_path, _ = ensure_authority()
     ca = _load(ca_path)
@@ -134,14 +134,14 @@ def test_authority_is_a_ca_that_signs_only_server_certificates():
 
 
 def test_authority_files_are_owner_only():
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     for path in ensure_authority():
         assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
 def test_authority_is_created_once():
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     ca_path, ca_key_path = ensure_authority()
     first = (ca_path.read_bytes(), ca_key_path.read_bytes())
@@ -149,7 +149,7 @@ def test_authority_is_created_once():
 
 
 def test_certificate_is_issued_by_the_authority_and_is_not_a_ca():
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     cert_path, _ = ensure_certificate(["192.168.1.20"])
     cert = _load(cert_path)
@@ -158,7 +158,7 @@ def test_certificate_is_issued_by_the_authority_and_is_not_a_ca():
 
 
 def test_app_that_trusts_only_the_authority_accepts_the_lan_address():
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     cert_path, _ = ensure_certificate(["192.168.1.20"])
     _verify_as_app(ensure_authority()[0], cert_path, "192.168.1.20")
@@ -168,7 +168,7 @@ def test_app_refuses_an_address_the_certificate_does_not_cover():
     import pytest
     from cryptography.x509.verification import VerificationError
 
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     cert_path, _ = ensure_certificate(["192.168.1.20"])
     with pytest.raises(VerificationError):
@@ -177,7 +177,7 @@ def test_app_refuses_an_address_the_certificate_does_not_cover():
 
 def test_authority_stays_the_same_when_the_laptop_address_changes():
     """The app is built with the authority inside it: a new network must not need a new app."""
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     ensure_certificate(["192.168.1.20"])
     ca_path, _ = ensure_authority()
@@ -189,7 +189,7 @@ def test_authority_stays_the_same_when_the_laptop_address_changes():
 
 def test_certificate_from_an_older_authority_is_replaced():
     """Also covers the self-signed certificate made before the authority existed."""
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     cert_path, _ = ensure_certificate(["192.168.1.20"])
     old = cert_path.read_bytes()
@@ -201,7 +201,7 @@ def test_certificate_from_an_older_authority_is_replaced():
 
 
 def test_authority_with_loose_permissions_is_replaced():
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     _, ca_key_path = ensure_authority()
     old = ca_key_path.read_bytes()
@@ -223,7 +223,7 @@ def _signed_by_authority(san):
     from cryptography.hazmat.primitives.serialization import load_pem_private_key
     from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     ca_path, ca_key_path = ensure_authority()
     ca = _load(ca_path)
@@ -251,7 +251,7 @@ def _signed_by_authority(san):
 def _client_accepts(cert, subject):
     from cryptography.x509.verification import PolicyBuilder, Store, VerificationError
 
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     verifier = PolicyBuilder().store(Store([_load(ensure_authority()[0])])).build_server_verifier(subject)
     try:
@@ -262,7 +262,7 @@ def _client_accepts(cert, subject):
 
 
 def test_authority_names_the_local_network_as_its_only_scope():
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     ca = _load(ensure_authority()[0])
     ext = ca.extensions.get_extension_for_class(x509.NameConstraints)
@@ -294,7 +294,7 @@ def test_authority_can_vouch_for_a_phone_hotspot_address():
 
 def test_addresses_outside_the_local_network_are_left_out_of_the_certificate():
     """One name outside the authority's scope would make clients refuse the whole certificate."""
-    from cabinguard.hmi.tls import ensure_authority
+    from salus.hmi.tls import ensure_authority
 
     cert_path, _ = ensure_certificate(["192.168.1.20", "8.8.8.8"])
     _, ips, _ = _sans(cert_path)
@@ -310,14 +310,14 @@ def test_certificate_is_not_reissued_because_of_an_address_it_cannot_cover():
 
 
 def test_coverable_tells_local_addresses_from_public_ones():
-    from cabinguard.hmi.tls import coverable
+    from salus.hmi.tls import coverable
 
     assert coverable("192.168.43.1") and coverable("10.1.2.3") and coverable("::1")
     assert not coverable("8.8.8.8") and not coverable("2001:4860:4860::8888")
 
 
 def test_an_unrestricted_authority_from_before_is_replaced(monkeypatch):
-    from cabinguard.hmi import tls
+    from salus.hmi import tls
 
     monkeypatch.setattr(tls, "_scope", lambda: None)  # the authority as first made: no limits
     old_path, _ = tls.ensure_authority()

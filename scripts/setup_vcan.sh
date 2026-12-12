@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create the two virtual CAN segments CabinGuard uses on the socketcan backend:
+# Create the two virtual CAN segments SALUS uses on the socketcan backend:
 #   vcan0  DMS <-> gateway          vcan1  gateway <-> ECU, vehicle model, ICSim
 # Both carry 20-byte secured frames (and vcan0 the 48-byte sealed report), so both get the
 # CAN-FD MTU. Run once per boot, with root rights:
@@ -39,4 +39,4 @@ for dev in "${DEVICES[@]}"; do
     ip link set "$dev" up
     echo "$dev up, mtu $(cat "/sys/class/net/$dev/mtu")"
 done
-echo "done: CabinGuard now picks the socketcan backend (or set CABINGUARD_BUS=socketcan)"
+echo "done: SALUS now picks the socketcan backend (or set SALUS_BUS=socketcan)"

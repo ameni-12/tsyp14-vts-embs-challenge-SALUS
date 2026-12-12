@@ -4,9 +4,9 @@ model -> mock emergency centre."""
 import pytest
 from integration_stack import CRUISE_KMH, STEP_S, Stack
 
-from cabinguard.dms.scenario import load_scenario
-from cabinguard.protocol.bus import Segment, open_bus, to_message
-from cabinguard.protocol.ids import (
+from salus.dms.scenario import load_scenario
+from salus.protocol.bus import Segment, open_bus, to_message
+from salus.protocol.ids import (
     ALERT_S,
     DECEL_CAP_DMS2,
     VERIFICATION_S,
@@ -14,7 +14,7 @@ from cabinguard.protocol.ids import (
     MrmStatus,
     SystemState,
 )
-from cabinguard.sensors import synth
+from salus.sensors import synth
 
 S = SystemState
 WARNING = [S.SUSPECT, S.ALERT, S.VERIFICATION, S.MRM_REQUESTED]
@@ -199,9 +199,9 @@ async def test_two_minutes_of_ordinary_phone_signals_never_warn(stack, seed):
 async def test_heartbeat_on_the_bus_discloses_neither_confidence_nor_sensor_health(stack):
     """Those two fields differ between a cardiac event and a seizure, and nothing on the bus
     needs them: the ECU acts on the state alone. They go out as zeros."""
-    from cabinguard.protocol.keys import CAN_KEY_NAME, load_or_create_key, state_dir
-    from cabinguard.protocol.messages import DmsStatus
-    from cabinguard.protocol.secure_frame import Receiver
+    from salus.protocol.keys import CAN_KEY_NAME, load_or_create_key, state_dir
+    from salus.protocol.messages import DmsStatus
+    from salus.protocol.secure_frame import Receiver
 
     tap = open_bus(Segment.DMS)
     stack.driver_active = False

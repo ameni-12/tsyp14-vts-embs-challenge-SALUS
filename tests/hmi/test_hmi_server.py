@@ -14,9 +14,9 @@ with warnings.catch_warnings():
     warnings.filterwarnings("ignore", message=r"Using `httpx` with `starlette.testclient`")
     from starlette.testclient import TestClient
 
-from cabinguard.hmi.server import PhoneHmi, create_app
-from cabinguard.protocol.ids import EventClass, Family, SystemState
-from cabinguard.protocol.interfaces import Hint, HmiEvent
+from salus.hmi.server import PhoneHmi, create_app
+from salus.protocol.ids import EventClass, Family, SystemState
+from salus.protocol.interfaces import Hint, HmiEvent
 
 TOKEN = "Zq3v-8kP_r2mXc4nT0yW1a"  # 22 url-safe characters = 128 bits
 ORIGIN = "https://192.168.1.20:8443"

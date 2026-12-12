@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-STATIC = Path(__file__).parents[2] / "src/cabinguard/hmi/static"
+STATIC = Path(__file__).parents[2] / "src/salus/hmi/static"
 HTML = (STATIC / "index.html").read_text()
 JS = (STATIC / "app.js").read_text()
 CSS = (STATIC / "style.css").read_text()

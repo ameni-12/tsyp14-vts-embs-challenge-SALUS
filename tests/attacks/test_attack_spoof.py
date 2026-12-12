@@ -1,4 +1,4 @@
-from cabinguard.attacks.spoof import spoof
+from salus.attacks.spoof import spoof
 
 
 def test_forged_stop_with_guessed_tag_and_permit_is_refused(rig, opts):
@@ -21,7 +21,7 @@ def test_spoof_reports_lockout_when_unauthenticated_failures_are_counted():
 
     rig = Rig(secrets.token_bytes(16), secrets.token_bytes(32), count_unauthenticated_failures=True)
     try:
-        from cabinguard.attacks.core import AttackOptions
+        from salus.attacks.core import AttackOptions
 
         o = AttackOptions(seed=5, sleep=rig.sleep, now=rig.clock, oracle=rig.ecu.oracle,
                           scenario=lambda complete=True: rig.dms.run_event(complete=complete))

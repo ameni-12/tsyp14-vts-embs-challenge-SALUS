@@ -14,7 +14,7 @@ How to read the Tunisian column:
 
 ## Part A. What SALUS says
 
-`{digit}` is one of 2 to 9. `{n}` is 1 to 10. Lines marked *fixed* are copied word for word from the existing cards in `src/cabinguard/hmi/static/app.js` and must not be reworded without the reviewer.
+`{digit}` is one of 2 to 9. `{n}` is 1 to 10. Lines marked *fixed* are copied word for word from the existing cards in `src/salus/hmi/static/app.js` and must not be reworded without the reviewer.
 
 ### A1. Start and status (9 lines)
 

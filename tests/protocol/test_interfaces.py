@@ -1,7 +1,7 @@
 import pytest
 
-from cabinguard.protocol.ids import Family
-from cabinguard.protocol.interfaces import MAX_BATCH_SAMPLES, Evidence, SampleBatch
+from salus.protocol.ids import Family
+from salus.protocol.interfaces import MAX_BATCH_SAMPLES, Evidence, SampleBatch
 
 
 def test_evidence_rejects_score_outside_zero_to_one():

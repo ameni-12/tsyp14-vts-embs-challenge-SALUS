@@ -4,12 +4,12 @@ doors 0x19B byte 2 (bits 1 2 4 8, set = locked)."""
 
 from vehicle_fakes import FakeClock
 
-from cabinguard.protocol.bus import to_message
-from cabinguard.vehicle import icsim
-from cabinguard.vehicle.ecu import StopCommand
-from cabinguard.vehicle.icsim import IcsimMirror
-from cabinguard.vehicle.node import build
-from cabinguard.vehicle.vehicle_model import VehicleModel
+from salus.protocol.bus import to_message
+from salus.vehicle import icsim
+from salus.vehicle.ecu import StopCommand
+from salus.vehicle.icsim import IcsimMirror
+from salus.vehicle.node import build
+from salus.vehicle.vehicle_model import VehicleModel
 
 STOP = StopCommand(True, 2.5)
 
@@ -63,18 +63,18 @@ def test_mirror_sends_at_10_hz_in_classic_frames():
 
 
 def test_mirror_is_only_enabled_on_socketcan_and_on_request(monkeypatch):
-    monkeypatch.setenv("CABINGUARD_ICSIM", "1")
+    monkeypatch.setenv("SALUS_ICSIM", "1")
     assert not icsim.enabled()  # the tests run on the virtual backend
-    monkeypatch.setenv("CABINGUARD_BUS", "udp")
+    monkeypatch.setenv("SALUS_BUS", "udp")
     assert not icsim.enabled()
-    monkeypatch.setenv("CABINGUARD_BUS", "socketcan")
+    monkeypatch.setenv("SALUS_BUS", "socketcan")
     assert icsim.enabled()
-    monkeypatch.delenv("CABINGUARD_ICSIM")
+    monkeypatch.delenv("SALUS_ICSIM")
     assert not icsim.enabled()
 
 
 def test_vehicle_side_has_no_mirror_unless_enabled(monkeypatch):
-    monkeypatch.setenv("CABINGUARD_ICSIM", "1")
+    monkeypatch.setenv("SALUS_ICSIM", "1")
     side = build()
     try:
         assert side.node.mirror is None
@@ -83,7 +83,7 @@ def test_vehicle_side_has_no_mirror_unless_enabled(monkeypatch):
 
 
 def test_node_puts_mirror_frames_on_the_chassis_bus():
-    from cabinguard.protocol.bus import Segment, open_bus
+    from salus.protocol.bus import Segment, open_bus
 
     side = build()
     tap = open_bus(Segment.CHASSIS)

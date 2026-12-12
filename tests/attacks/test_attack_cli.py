@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from cabinguard.attacks import ATTACKS
-from cabinguard.attacks.__main__ import main
+from salus.attacks import ATTACKS
+from salus.attacks.__main__ import main
 
 
 def test_every_attack_is_registered():

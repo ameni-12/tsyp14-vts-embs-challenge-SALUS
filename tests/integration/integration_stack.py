@@ -6,18 +6,18 @@ emergency centre are the production objects. Only the sensors are scripted (a sc
 
 import httpx
 
-from cabinguard.dms.app import DmsApp
-from cabinguard.dms.scenario import load_scenario
-from cabinguard.protocol.bus import Segment, open_bus
-from cabinguard.protocol.ids import TICK_S, SystemState
-from cabinguard.protocol.interfaces import Evidence, HmiEvent
-from cabinguard.protocol.keys import PSAP_KEY_NAME, load_or_create_key, state_dir
-from cabinguard.sensors import synth
-from cabinguard.sensors.adapters import PhoneSignals
-from cabinguard.sensors.synth import Signal
-from cabinguard.vehicle.gateway import PsapForwarder
-from cabinguard.vehicle.node import VehicleSide, build
-from cabinguard.vehicle.psap import create_app
+from salus.dms.app import DmsApp
+from salus.dms.scenario import load_scenario
+from salus.protocol.bus import Segment, open_bus
+from salus.protocol.ids import TICK_S, SystemState
+from salus.protocol.interfaces import Evidence, HmiEvent
+from salus.protocol.keys import PSAP_KEY_NAME, load_or_create_key, state_dir
+from salus.sensors import synth
+from salus.sensors.adapters import PhoneSignals
+from salus.sensors.synth import Signal
+from salus.vehicle.gateway import PsapForwarder
+from salus.vehicle.node import VehicleSide, build
+from salus.vehicle.psap import create_app
 
 STEP_S = 0.01
 DMS_EVERY = 10  # the DMS control period is 100 ms

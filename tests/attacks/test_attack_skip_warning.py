@@ -1,4 +1,4 @@
-from cabinguard.attacks.skip_warning import skip_warning
+from salus.attacks.skip_warning import skip_warning
 
 
 def test_keyless_jump_to_verification_dies_at_the_tag_check(rig, opts):

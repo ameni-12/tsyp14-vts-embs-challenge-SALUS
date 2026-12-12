@@ -3,10 +3,10 @@
 import can
 import pytest
 
-from cabinguard.dms.can_client import EMERGENCY_REPEATS, CanClient
-from cabinguard.protocol import keys
-from cabinguard.protocol.bus import Segment, open_bus, to_message
-from cabinguard.protocol.ids import (
+from salus.dms.can_client import EMERGENCY_REPEATS, CanClient
+from salus.protocol import keys
+from salus.protocol.bus import Segment, open_bus, to_message
+from salus.protocol.ids import (
     DECEL_CAP_DMS2,
     NONCE_LIFETIME_S,
     SEALED_LEN,
@@ -19,10 +19,10 @@ from cabinguard.protocol.ids import (
     RequestType,
     SystemState,
 )
-from cabinguard.protocol.messages import DmsStatus, MrmAck, MrmRequest, VehState
-from cabinguard.protocol.permit import check_permit
-from cabinguard.protocol.sealed import EmergencyInfo, SealError, open_sealed
-from cabinguard.protocol.secure_frame import FRAME_LEN, Receiver, Sender
+from salus.protocol.messages import DmsStatus, MrmAck, MrmRequest, VehState
+from salus.protocol.permit import check_permit
+from salus.protocol.sealed import EmergencyInfo, SealError, open_sealed
+from salus.protocol.secure_frame import FRAME_LEN, Receiver, Sender
 
 S = SystemState
 INFO = EmergencyInfo(EventClass.C1_CARDIAC, 87, frozenset({Family.CARDIAC, Family.MOTION}),

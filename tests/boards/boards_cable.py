@@ -13,7 +13,7 @@ import struct
 import termios
 import time
 
-from cabinguard.boards.link import Decoder, SerialPort, encode
+from salus.boards.link import Decoder, SerialPort, encode
 
 
 def _waiting(fd: int) -> int:

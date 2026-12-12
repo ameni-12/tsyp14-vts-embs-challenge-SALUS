@@ -10,13 +10,13 @@ import pytest
 from dms_fake_ecu import FakeEcu
 from dms_rig import RecordingHmi
 
-from cabinguard.dms import __main__ as cli
-from cabinguard.dms.app import DmsApp
-from cabinguard.protocol import keys
-from cabinguard.protocol.bus import Segment, open_bus
-from cabinguard.protocol.ids import AckStatus, EventClass, Family, SystemState
-from cabinguard.protocol.interfaces import Evidence, HmiEvent
-from cabinguard.protocol.sealed import open_sealed
+from salus.dms import __main__ as cli
+from salus.dms.app import DmsApp
+from salus.protocol import keys
+from salus.protocol.bus import Segment, open_bus
+from salus.protocol.ids import AckStatus, EventClass, Family, SystemState
+from salus.protocol.interfaces import Evidence, HmiEvent
+from salus.protocol.sealed import open_sealed
 
 S = SystemState
 
@@ -174,7 +174,7 @@ def test_bad_command_lines_are_refused(argv, capsys):
 
 
 def test_python_dash_m_starts_the_dms():
-    done = subprocess.run([sys.executable, "-m", "cabinguard.dms", "--scenario", "normal",
+    done = subprocess.run([sys.executable, "-m", "salus.dms", "--scenario", "normal",
                            "--duration", "0.5"], check=False, capture_output=True, text=True,
                           timeout=30)
     assert done.returncode == 0, done.stderr

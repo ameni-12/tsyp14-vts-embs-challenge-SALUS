@@ -5,10 +5,10 @@ import asyncio
 import pytest
 from sensor_board import KEY, OTHER_KEY, FakeSensorBoard, sign
 
-from cabinguard.boards.link import Msg, encode, sensor_key_check
-from cabinguard.protocol.ids import Family
-from cabinguard.protocol.interfaces import Hint, SensorAdapter
-from cabinguard.sensors.pulse_board import PulseBoard
+from salus.boards.link import Msg, encode, sensor_key_check
+from salus.protocol.ids import Family
+from salus.protocol.interfaces import Hint, SensorAdapter
+from salus.sensors.pulse_board import PulseBoard
 
 
 class Rig:

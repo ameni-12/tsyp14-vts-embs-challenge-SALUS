@@ -9,9 +9,9 @@ It also plays the vehicle (0x2A0) and the emergency centre's ear (0x1A1).
 import secrets
 from collections.abc import Callable
 
-from cabinguard.protocol import keys
-from cabinguard.protocol.bus import Segment, open_bus, to_message
-from cabinguard.protocol.ids import (
+from salus.protocol import keys
+from salus.protocol.bus import Segment, open_bus, to_message
+from salus.protocol.ids import (
     ALERT_S,
     DECEL_CAP_DMS2,
     FAILURE_WINDOW_S,
@@ -25,9 +25,9 @@ from cabinguard.protocol.ids import (
     RequestType,
     SystemState,
 )
-from cabinguard.protocol.messages import DmsStatus, MrmAck, MrmRequest, VehState
-from cabinguard.protocol.permit import check_permit
-from cabinguard.protocol.secure_frame import FrameError, Receiver, Sender
+from salus.protocol.messages import DmsStatus, MrmAck, MrmRequest, VehState
+from salus.protocol.permit import check_permit
+from salus.protocol.secure_frame import FrameError, Receiver, Sender
 
 _TOLERANCE_S = 1e-6
 

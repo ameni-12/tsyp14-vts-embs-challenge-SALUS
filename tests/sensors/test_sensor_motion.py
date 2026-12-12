@@ -3,10 +3,10 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from cabinguard.protocol.ids import Family
-from cabinguard.protocol.interfaces import Evidence, Hint, SampleBatch
-from cabinguard.sensors import synth
-from cabinguard.sensors.motion import MotionProcessor, rhythm_features
+from salus.protocol.ids import Family
+from salus.protocol.interfaces import Evidence, Hint, SampleBatch
+from salus.sensors import synth
+from salus.sensors.motion import MotionProcessor, rhythm_features
 
 
 def run(sig, drop=None, step=0.5):

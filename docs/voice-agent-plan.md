@@ -2,7 +2,7 @@
 
 Status: plan only, nothing built. Written 12 December 2026, ten days before the live pitch (22 December 2026).
 
-Naming: SALUS is the new name of the project (formerly CabinGuard-ADI). The code still lives under `cabinguard/` and the Python package is still `cabinguard`; this plan renames nothing. The agent introduces itself as "SALUS".
+Naming: SALUS is the new name of the project (formerly CabinGuard-ADI). The code and the Python package are named `salus` (renamed 12 December). The agent introduces itself as "SALUS".
 
 Sources are numbered `[n]` and listed in section 13. Anything marked **unverified** was not confirmed from a primary source and must not be repeated in the report as fact.
 
@@ -27,7 +27,7 @@ Sources are numbered `[n]` and listed in section 13. Anything marked **unverifie
 
 ## 1. What exists today (read from the code)
 
-- States and timings: `MONITORING → SUSPECT (1.0 s) → ALERT (1.5 s) → VERIFICATION (2.5 s) → MRM_REQUESTED → DECELERATING → STOPPED`, with `DEGRADED` and `OVERRIDE` beside the path (`src/cabinguard/dms/state_machine.py`, constants in `src/cabinguard/protocol/ids.py`). The DMS holds ALERT and VERIFICATION 0.15 s longer each (`HANDSHAKE_GUARD_S` in `dms/app.py`), so ALERT entry to stop request is 4.3 s, measured as 4.4 s in `benchmark-results.json` because the loop ticks every 0.1 s.
+- States and timings: `MONITORING → SUSPECT (1.0 s) → ALERT (1.5 s) → VERIFICATION (2.5 s) → MRM_REQUESTED → DECELERATING → STOPPED`, with `DEGRADED` and `OVERRIDE` beside the path (`src/salus/dms/state_machine.py`, constants in `src/salus/protocol/ids.py`). The DMS holds ALERT and VERIFICATION 0.15 s longer each (`HANDSHAKE_GUARD_S` in `dms/app.py`), so ALERT entry to stop request is 4.3 s, measured as 4.4 s in `benchmark-results.json` because the loop ticks every 0.1 s.
 - Fusion: `RESPONSIVENESS` is not in `TRIGGER_FAMILIES` (`dms/fusion.py`). It adds to the score and can cancel; it can never be one of the two families that trigger.
 - The phone may send four things after pairing: `ping`, `ppg`, `imu`, `response` (`hmi/schema.py`, extra keys forbidden). A `response` is accepted once per challenge and only in ALERT or VERIFICATION (`PhoneHmi.take_response` in `hmi/server.py`). It becomes `Evidence(RESPONSIVENESS, "phone-button", score=0.0, hint=RESPONDED)`.
 - Steering or pedal input also counts as a response (`vehicle.last_input_t` in `dms/app.py`).

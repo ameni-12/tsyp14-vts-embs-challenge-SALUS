@@ -1,4 +1,4 @@
-from cabinguard.attacks.replay import replay
+from salus.attacks.replay import replay
 
 
 def test_replay_of_recorded_request_and_status_frames_is_refused(rig, opts):
@@ -15,7 +15,7 @@ def test_replay_of_recorded_request_and_status_frames_is_refused(rig, opts):
 
 def test_replay_detects_a_receiver_without_freshness_and_with_a_reused_nonce(rig, opts):
     """Negative control: remove both layers and the tool must report a failure."""
-    from cabinguard.protocol.secure_frame import Receiver
+    from salus.protocol.secure_frame import Receiver
 
     class NoFreshness(Receiver):
         def _ahead(self, trip_lo, counter_lo16):  # replays count as fresh

@@ -488,7 +488,7 @@
       "runs": 1000
     },
     "cpu": "x86_64",
-    "note": "Kaggle CPU; re-measure on the CabinGuard laptop"
+    "note": "Kaggle CPU; re-measure on the SALUS laptop"
   },
   "environment": {
     "python": "3.13.16",
@@ -504,8 +504,8 @@
   },
   "runtime_seconds": 95.1,
   "files_sha256": {
-    "cabinguard_ecg_cnn.pt": "48a77f84d4141f70447a9baab35b80a1d39a7a769db478c0b80f5af9719371c9",
-    "cabinguard_ecg_cnn.onnx": "0674593006197cb50a332c1e6b41fd2b2151c8e19004756cf0de984e59822876",
+    "salus_ecg_cnn.pt": "48a77f84d4141f70447a9baab35b80a1d39a7a769db478c0b80f5af9719371c9",
+    "salus_ecg_cnn.onnx": "0674593006197cb50a332c1e6b41fd2b2151c8e19004756cf0de984e59822876",
     "training_curves.png": "a5c2d4748ce60c011f390ec3a6981898f696522d8f3f53e8f08e5992acfb82ab",
     "confusion_matrix_ds2.png": "2c7f2c1130583c2f74b91b3cbe55713e44f8f6dcce7501d03039b6594db0d299",
     "reliability_ds2.png": "1c641d2f2ff47d9018a7583103d4d63bc72a39be577db74bf71bcbb77a1d7963"

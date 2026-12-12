@@ -3,7 +3,7 @@ import secrets
 import pytest
 from attack_reference import Rig
 
-from cabinguard.attacks.core import AttackOptions
+from salus.attacks.core import AttackOptions
 
 
 @pytest.fixture

@@ -6,7 +6,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from cabinguard.dms.fusion import (
+from salus.dms.fusion import (
     FAMILY_WEIGHTS,
     MIN_QUALITY,
     STALE_S,
@@ -14,13 +14,13 @@ from cabinguard.dms.fusion import (
     EvidenceStore,
     fuse,
 )
-from cabinguard.protocol.ids import (
+from salus.protocol.ids import (
     FAMILY_THRESHOLD,
     LAYER_A_THRESHOLD,
     EventClass,
     Family,
 )
-from cabinguard.protocol.interfaces import Evidence, Hint
+from salus.protocol.interfaces import Evidence, Hint
 
 NOW = 100.0
 C, M, V, R = Family.CARDIAC, Family.MOTION, Family.VEHICLE, Family.RESPONSIVENESS

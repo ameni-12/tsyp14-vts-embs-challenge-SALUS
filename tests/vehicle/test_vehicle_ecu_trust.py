@@ -7,7 +7,7 @@ import pytest
 from vehicle_ecu_rig import Rig, drive, rejected
 from vehicle_fakes import KEY, FakeDms
 
-from cabinguard.protocol.ids import (
+from salus.protocol.ids import (
     ALERT_S,
     DECEL_CAP_DMS2,
     FAILURE_WINDOW_S,
@@ -20,8 +20,8 @@ from cabinguard.protocol.ids import (
     ReasonCode,
     SystemState,
 )
-from cabinguard.protocol.secure_frame import Receiver, resume_after
-from cabinguard.vehicle.ecu import AdasEcu
+from salus.protocol.secure_frame import Receiver, resume_after
+from salus.vehicle.ecu import AdasEcu
 
 S = SystemState
 

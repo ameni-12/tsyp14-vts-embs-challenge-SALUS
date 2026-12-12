@@ -4,14 +4,14 @@ import asyncio
 
 import pytest
 
-from cabinguard.dms.scenario import (
+from salus.dms.scenario import (
     ScriptedAdapter,
     load_scenario,
     parse_scenario,
     scenario_names,
 )
-from cabinguard.protocol.ids import TICK_S, Family
-from cabinguard.protocol.interfaces import Evidence, Hint
+from salus.protocol.ids import TICK_S, Family
+from salus.protocol.interfaces import Evidence, Hint
 
 NAMES = ["cardiac", "false_alarm_recovered", "normal", "seizure", "sensor_loss"]
 

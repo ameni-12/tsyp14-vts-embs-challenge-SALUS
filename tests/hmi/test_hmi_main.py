@@ -2,9 +2,9 @@
 
 import asyncio
 
-from cabinguard.hmi.__main__ import PrintingSinks, demo_events, origins_for
-from cabinguard.protocol.ids import EventClass, Family, SystemState
-from cabinguard.protocol.interfaces import Evidence, Hint, SampleBatch
+from salus.hmi.__main__ import PrintingSinks, demo_events, origins_for
+from salus.protocol.ids import EventClass, Family, SystemState
+from salus.protocol.interfaces import Evidence, Hint, SampleBatch
 
 
 def test_origins_cover_lan_and_localhost():
@@ -37,4 +37,4 @@ def test_demo_walks_every_alert_state_and_ends_with_first_aid():
 
 
 def test_main_module_imports_without_running():
-    assert asyncio.iscoroutinefunction(__import__("cabinguard.hmi.__main__", fromlist=["serve"]).serve)
+    assert asyncio.iscoroutinefunction(__import__("salus.hmi.__main__", fromlist=["serve"]).serve)

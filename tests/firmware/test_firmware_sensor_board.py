@@ -8,12 +8,12 @@ import time
 
 from firmware_bench import Simulator, Wire
 
-from cabinguard.boards import __main__ as boards_cli
-from cabinguard.boards.link import SENSOR_KEY_NAME, Decoder, Msg, encode
-from cabinguard.protocol.ids import Family
-from cabinguard.protocol.interfaces import Hint
-from cabinguard.protocol.keys import state_dir
-from cabinguard.sensors import pulse_board
+from salus.boards import __main__ as boards_cli
+from salus.boards.link import SENSOR_KEY_NAME, Decoder, Msg, encode
+from salus.protocol.ids import Family
+from salus.protocol.interfaces import Hint
+from salus.protocol.keys import state_dir
+from salus.sensors import pulse_board
 
 
 class Sink:

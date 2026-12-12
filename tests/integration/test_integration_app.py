@@ -1,12 +1,12 @@
-"""The combined DMS process (`python -m cabinguard`): sensors + phone page + DMS core."""
+"""The combined DMS process (`python -m salus`): sensors + phone page + DMS core."""
 
 import asyncio
 import time
 import warnings
 
-from cabinguard.app import PostureSplit, build_parser, build_system, run
-from cabinguard.protocol.ids import Family, SystemState
-from cabinguard.protocol.interfaces import Evidence, Hint, HmiEvent
+from salus.app import PostureSplit, build_parser, build_system, run
+from salus.protocol.ids import Family, SystemState
+from salus.protocol.interfaces import Evidence, Hint, HmiEvent
 
 with warnings.catch_warnings():
     warnings.filterwarnings("ignore", message=r"Using `httpx` with `starlette.testclient`")
@@ -77,8 +77,8 @@ def test_phone_button_press_reaches_the_dms_and_alerts_reach_the_phone():
 
 
 def test_the_pulse_sensor_board_is_an_adapter_only_when_its_port_is_given():
-    from cabinguard.boards.link import SENSOR_KEY_NAME
-    from cabinguard.protocol.keys import state_dir
+    from salus.boards.link import SENSOR_KEY_NAME
+    from salus.protocol.keys import state_dir
 
     assert build_parser().parse_args([]).sensor_serial is None
     args = build_parser().parse_args(

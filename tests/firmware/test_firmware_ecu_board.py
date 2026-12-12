@@ -14,14 +14,14 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "vehicle"))
 
 from vehicle_fakes import OTHER_KEY, FakeDms
 
-from cabinguard.boards.link import Board, SerialPort, ecu_key_check, encode
-from cabinguard.boards.provision import ProvisionError, provision
-from cabinguard.protocol.bus import Segment, open_bus, to_message
-from cabinguard.protocol.ids import AckStatus, CanId, MrmStatus, SystemState
-from cabinguard.protocol.keys import CAN_KEY_NAME, load_or_create_key, next_trip, state_dir
-from cabinguard.protocol.secure_frame import FrameError
-from cabinguard.vehicle import ecu_serial
-from cabinguard.vehicle.node import VehicleNode
+from salus.boards.link import Board, SerialPort, ecu_key_check, encode
+from salus.boards.provision import ProvisionError, provision
+from salus.protocol.bus import Segment, open_bus, to_message
+from salus.protocol.ids import AckStatus, CanId, MrmStatus, SystemState
+from salus.protocol.keys import CAN_KEY_NAME, load_or_create_key, next_trip, state_dir
+from salus.protocol.secure_frame import FrameError
+from salus.vehicle import ecu_serial
+from salus.vehicle.node import VehicleNode
 
 S = SystemState
 STEP_S = 0.005

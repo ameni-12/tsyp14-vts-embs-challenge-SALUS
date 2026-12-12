@@ -1,4 +1,4 @@
-"""Reproducible benchmark of the whole CabinGuard stack on the virtual bus.
+"""Reproducible benchmark of the whole SALUS stack on the virtual bus.
 
     .venv/bin/python scripts/benchmark.py [--seeds 20] [--json results.json]
 
@@ -20,18 +20,18 @@ import tempfile
 import time
 from pathlib import Path
 
-os.environ["CABINGUARD_BUS"] = "virtual"
-_STATE = tempfile.TemporaryDirectory(prefix="cabinguard-bench-")
-os.environ["CABINGUARD_STATE_DIR"] = _STATE.name
+os.environ["SALUS_BUS"] = "virtual"
+_STATE = tempfile.TemporaryDirectory(prefix="salus-bench-")
+os.environ["SALUS_STATE_DIR"] = _STATE.name
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests" / "integration"))
 
 from integration_lab import Lab
 from integration_stack import STEP_S, Stack
 
-from cabinguard.attacks import ATTACKS
-from cabinguard.protocol.ids import CanId, SystemState
-from cabinguard.protocol.secure_frame import FrameError, Receiver, Sender
-from cabinguard.sensors import synth
+from salus.attacks import ATTACKS
+from salus.protocol.ids import CanId, SystemState
+from salus.protocol.secure_frame import FrameError, Receiver, Sender
+from salus.sensors import synth
 
 S = SystemState
 ONSET_S = 20.0
@@ -50,7 +50,7 @@ def fresh_state() -> None:
     """Each run gets its own keys and trip counters, as each test does."""
     directory = Path(_STATE.name) / f"run-{len(os.listdir(_STATE.name))}"
     directory.mkdir()
-    os.environ["CABINGUARD_STATE_DIR"] = str(directory)
+    os.environ["SALUS_STATE_DIR"] = str(directory)
 
 
 def spread(values: list[float]) -> dict:

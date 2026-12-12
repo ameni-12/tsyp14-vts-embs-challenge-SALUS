@@ -1,6 +1,6 @@
 import pytest
 
-from cabinguard.attacks.flood import flood
+from salus.attacks.flood import flood
 
 
 def test_flood_is_capped_at_the_gateway_and_unlisted_ids_never_cross(rig, opts):

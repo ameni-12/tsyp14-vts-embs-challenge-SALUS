@@ -7,9 +7,9 @@ import httpx
 import pytest
 from vehicle_fakes import FakeClock
 
-from cabinguard.protocol.ids import PSAP_PATH, SEALED_LEN, EventClass, Family
-from cabinguard.protocol.sealed import EmergencyInfo, seal
-from cabinguard.vehicle.psap import MAX_REPORTS, create_app, listen_address
+from salus.protocol.ids import PSAP_PATH, SEALED_LEN, EventClass, Family
+from salus.protocol.sealed import EmergencyInfo, seal
+from salus.vehicle.psap import MAX_REPORTS, create_app, listen_address
 
 PSAP_KEY = bytes(range(32))
 INFO = EmergencyInfo(
@@ -168,10 +168,10 @@ def test_emergency_centre_needs_the_32_byte_key():
 
 
 def test_listen_address_follows_the_configured_url(monkeypatch):
-    monkeypatch.delenv("CABINGUARD_PSAP_URL", raising=False)
-    monkeypatch.delenv("CABINGUARD_PSAP_BIND", raising=False)
+    monkeypatch.delenv("SALUS_PSAP_URL", raising=False)
+    monkeypatch.delenv("SALUS_PSAP_BIND", raising=False)
     assert listen_address() == ("127.0.0.1", 8443)
-    monkeypatch.setenv("CABINGUARD_PSAP_URL", "http://127.0.0.1:9911")
+    monkeypatch.setenv("SALUS_PSAP_URL", "http://127.0.0.1:9911")
     assert listen_address() == ("127.0.0.1", 9911)
 
 

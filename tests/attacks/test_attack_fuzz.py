@@ -1,4 +1,4 @@
-from cabinguard.attacks.fuzz import fuzz
+from salus.attacks.fuzz import fuzz
 
 
 def _open_gateway(rig):

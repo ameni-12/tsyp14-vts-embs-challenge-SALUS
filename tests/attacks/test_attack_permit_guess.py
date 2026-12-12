@@ -1,5 +1,5 @@
-from cabinguard.attacks.permit_guess import permit_guess
-from cabinguard.protocol.ids import MAX_FAILURES
+from salus.attacks.permit_guess import permit_guess
+from salus.protocol.ids import MAX_FAILURES
 
 
 def test_wrong_permits_are_allowed_only_up_to_the_lockout(rig, opts):

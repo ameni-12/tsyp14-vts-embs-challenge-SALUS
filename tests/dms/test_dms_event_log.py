@@ -5,11 +5,11 @@ import stat
 
 import pytest
 
-from cabinguard.dms.event_log import LOG_NAME, EventLog
-from cabinguard.dms.fusion import fuse
-from cabinguard.protocol import keys
-from cabinguard.protocol.ids import Family, ReasonCode, SystemState
-from cabinguard.protocol.interfaces import Evidence, Hint
+from salus.dms.event_log import LOG_NAME, EventLog
+from salus.dms.fusion import fuse
+from salus.protocol import keys
+from salus.protocol.ids import Family, ReasonCode, SystemState
+from salus.protocol.interfaces import Evidence, Hint
 
 S = SystemState
 FORBIDDEN = ("C0_", "C1_", "C2_", "C3_", "event_class", "first_aid", "hint", "pulse_loss",

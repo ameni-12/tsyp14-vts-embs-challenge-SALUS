@@ -1,6 +1,6 @@
 import pytest
 
-from cabinguard.protocol.ids import (
+from salus.protocol.ids import (
     AckStatus,
     Family,
     MrmStatus,
@@ -8,7 +8,7 @@ from cabinguard.protocol.ids import (
     RequestType,
     SystemState,
 )
-from cabinguard.protocol.messages import (
+from salus.protocol.messages import (
     PAYLOAD_LEN,
     DmsStatus,
     MrmAck,

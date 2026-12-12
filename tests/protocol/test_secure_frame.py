@@ -2,8 +2,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from cabinguard.protocol.ids import CanId
-from cabinguard.protocol.secure_frame import (
+from salus.protocol.ids import CanId
+from salus.protocol.secure_frame import (
     FRAME_LEN,
     FrameError,
     Freshness,

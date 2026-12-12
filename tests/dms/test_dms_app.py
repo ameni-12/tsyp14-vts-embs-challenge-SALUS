@@ -5,11 +5,11 @@ import itertools
 import pytest
 from dms_rig import POSITION, START, WALL
 
-from cabinguard.dms.app import FAULT_NONE, FAULT_SENSORS, HANDSHAKE_GUARD_S
-from cabinguard.dms.state_machine import REQUEST_TIMEOUT_S, Reason
-from cabinguard.protocol import keys
-from cabinguard.protocol.bus import to_message
-from cabinguard.protocol.ids import (
+from salus.dms.app import FAULT_NONE, FAULT_SENSORS, HANDSHAKE_GUARD_S
+from salus.dms.state_machine import REQUEST_TIMEOUT_S, Reason
+from salus.protocol import keys
+from salus.protocol.bus import to_message
+from salus.protocol.ids import (
     ALERT_S,
     DECEL_CAP_DMS2,
     STATUS_PERIOD_S,
@@ -22,10 +22,10 @@ from cabinguard.protocol.ids import (
     ReasonCode,
     SystemState,
 )
-from cabinguard.protocol.interfaces import Evidence, Hint, HmiEvent
-from cabinguard.protocol.messages import MrmAck, VehState
-from cabinguard.protocol.sealed import open_sealed
-from cabinguard.protocol.secure_frame import Sender
+from salus.protocol.interfaces import Evidence, Hint, HmiEvent
+from salus.protocol.messages import MrmAck, VehState
+from salus.protocol.sealed import open_sealed
+from salus.protocol.secure_frame import Sender
 
 S = SystemState
 NOMINAL = [S.SUSPECT, S.ALERT, S.VERIFICATION, S.MRM_REQUESTED, S.DECELERATING, S.STOPPED]

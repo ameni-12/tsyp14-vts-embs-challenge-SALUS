@@ -1,4 +1,4 @@
-// Messages of the phone link, as defined by the laptop in src/cabinguard/hmi/server.py and
+// Messages of the phone link, as defined by the laptop in src/salus/hmi/server.py and
 // schema.py. The laptop sends three frames: {"type":"paired"}, {"type":"hb"} every 0.25 s, and
 // {"type":"state", state, challenge_id, first_aid, lost_sensor}. Everything that arrives is
 // checked here before any other code sees it; only the checked fields are copied out.

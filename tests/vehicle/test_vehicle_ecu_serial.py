@@ -8,20 +8,20 @@ import pytest
 from vehicle_board import KEY, FakeBoard
 from vehicle_fakes import OTHER_KEY, FakeClock, FakeDms
 
-from cabinguard.boards.link import Msg, PortError, SerialPort, ecu_key_check
-from cabinguard.protocol.bus import Segment, open_bus, to_message
-from cabinguard.protocol.ids import CanId, MrmStatus, VehFlag
-from cabinguard.protocol.keys import (
+from salus.boards.link import Msg, PortError, SerialPort, ecu_key_check
+from salus.protocol.bus import Segment, open_bus, to_message
+from salus.protocol.ids import CanId, MrmStatus, VehFlag
+from salus.protocol.keys import (
     CAN_KEY_NAME,
     load_or_create_key,
     load_rx_trip,
     next_trip,
     state_dir,
 )
-from cabinguard.vehicle.ecu import AdasEcu
-from cabinguard.vehicle.ecu_serial import BOARD_TIMEOUT_S, SerialEcu
-from cabinguard.vehicle.node import VehicleNode, build
-from cabinguard.vehicle.vehicle_model import WiredCancel, control_app
+from salus.vehicle.ecu import AdasEcu
+from salus.vehicle.ecu_serial import BOARD_TIMEOUT_S, SerialEcu
+from salus.vehicle.node import VehicleNode, build
+from salus.vehicle.vehicle_model import WiredCancel, control_app
 
 FRAME = bytes(range(100, 120))
 
@@ -446,7 +446,7 @@ def test_build_puts_the_board_in_place_of_the_python_ecu_only_when_asked():
 
 
 def test_the_entry_point_takes_the_port_as_an_option(monkeypatch):
-    from cabinguard.vehicle import __main__ as entry
+    from salus.vehicle import __main__ as entry
 
     assert entry.build_parser().parse_args([]).ecu_serial is None
     assert entry.build_parser().parse_args(["--ecu-serial", "/dev/ttyUSB0"]).ecu_serial == (

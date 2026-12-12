@@ -4,7 +4,7 @@
  * Runs the app's link client against the real laptop server, over real TLS, from Node.
  * Skipped unless SALUS_PAIRING_URL is set. To run it:
  *
- *   1. on the laptop:   python -m cabinguard.hmi --demo        (prints the pairing address)
+ *   1. on the laptop:   python -m salus.hmi --demo        (prints the pairing address)
  *   2. in mobile/:      SALUS_PAIRING_URL='https://…/#…' \
  *                       NODE_EXTRA_CA_CERTS=<the laptop's certificate or CA, PEM> npm run test:live
  *

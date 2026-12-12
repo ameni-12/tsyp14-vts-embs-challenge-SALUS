@@ -1,5 +1,5 @@
-from cabinguard.protocol.interfaces import SampleBatch
-from cabinguard.sensors.window import SampleWindow
+from salus.protocol.interfaces import SampleBatch
+from salus.sensors.window import SampleWindow
 
 
 def ppg(t, n=10, fs=10.0, **extra):

@@ -1,7 +1,7 @@
 import pytest
 
-from cabinguard.protocol.ids import SEALED_LEN, EventClass, Family
-from cabinguard.protocol.sealed import EmergencyInfo, SealError, open_sealed, seal
+from salus.protocol.ids import SEALED_LEN, EventClass, Family
+from salus.protocol.sealed import EmergencyInfo, SealError, open_sealed, seal
 
 KEY = bytes(range(32))
 INFO = EmergencyInfo(

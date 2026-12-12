@@ -1,4 +1,4 @@
-from cabinguard.attacks.silence import silence
+from salus.attacks.silence import silence
 
 
 def test_silent_heartbeat_is_flagged_and_never_brakes(rig, opts):

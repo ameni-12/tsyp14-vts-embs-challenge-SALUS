@@ -2,14 +2,14 @@
 
 import pytest
 
-from cabinguard.dms.state_machine import (
+from salus.dms.state_machine import (
     EVIDENCE_GAP_S,
     OVERRIDE_HOLD_S,
     REQUEST_TIMEOUT_S,
     Reason,
     StateMachine,
 )
-from cabinguard.protocol.ids import (
+from salus.protocol.ids import (
     ALERT_S,
     MIN_FAMILIES,
     SUSPECT_TICKS,
@@ -21,8 +21,8 @@ from cabinguard.protocol.ids import (
     ReasonCode,
     SystemState,
 )
-from cabinguard.protocol.interfaces import HmiEvent
-from cabinguard.protocol.messages import MrmAck
+from salus.protocol.interfaces import HmiEvent
+from salus.protocol.messages import MrmAck
 
 SUSPECT_S = SUSPECT_TICKS * TICK_S
 EPS = 1e-6

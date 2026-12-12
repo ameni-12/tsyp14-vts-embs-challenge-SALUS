@@ -4,7 +4,7 @@ import random
 import pytest
 from boards_cable import Cable
 
-from cabinguard.boards.link import (
+from salus.boards.link import (
     MAX_PACKET,
     Board,
     Decoder,

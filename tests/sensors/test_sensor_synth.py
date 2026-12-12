@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 from scipy.signal import butter, sosfiltfilt
 
-from cabinguard.protocol.interfaces import MAX_BATCH_SAMPLES, SampleBatch
-from cabinguard.sensors import synth
+from salus.protocol.interfaces import MAX_BATCH_SAMPLES, SampleBatch
+from salus.sensors import synth
 
 
 @pytest.mark.parametrize(

@@ -11,11 +11,11 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from vehicle_fakes import FakeClock, FakeDms
 
-from cabinguard.protocol.bus import Segment, open_bus, to_message
-from cabinguard.protocol.ids import PSAP_PATH, SEALED_LEN, CanId, SystemState
-from cabinguard.protocol.secure_frame import FRAME_LEN
-from cabinguard.vehicle import gateway as gateway_module
-from cabinguard.vehicle.gateway import Gateway, PsapForwarder, psap_endpoint
+from salus.protocol.bus import Segment, open_bus, to_message
+from salus.protocol.ids import PSAP_PATH, SEALED_LEN, CanId, SystemState
+from salus.protocol.secure_frame import FRAME_LEN
+from salus.vehicle import gateway as gateway_module
+from salus.vehicle.gateway import Gateway, PsapForwarder, psap_endpoint
 
 
 def drain(bus: can.BusABC) -> list[can.Message]:
@@ -363,9 +363,9 @@ async def test_forwarder_survives_a_connection_error():
 
 
 def test_emergency_centre_address_comes_from_the_environment(monkeypatch):
-    monkeypatch.delenv("CABINGUARD_PSAP_URL", raising=False)
+    monkeypatch.delenv("SALUS_PSAP_URL", raising=False)
     assert psap_endpoint() == "http://127.0.0.1:8443" + PSAP_PATH
-    monkeypatch.setenv("CABINGUARD_PSAP_URL", "https://psap.example:9443/")
+    monkeypatch.setenv("SALUS_PSAP_URL", "https://psap.example:9443/")
     assert psap_endpoint() == "https://psap.example:9443" + PSAP_PATH
 
 
@@ -374,7 +374,7 @@ def test_emergency_centre_address_comes_from_the_environment(monkeypatch):
     "http://user:secret@127.0.0.1:8443", "http://127.0.0.1:8443/other?x=1",
 ])
 def test_emergency_centre_address_must_be_a_plain_http_origin(monkeypatch, url):
-    monkeypatch.setenv("CABINGUARD_PSAP_URL", url)
+    monkeypatch.setenv("SALUS_PSAP_URL", url)
     with pytest.raises(ValueError):
         psap_endpoint()
 

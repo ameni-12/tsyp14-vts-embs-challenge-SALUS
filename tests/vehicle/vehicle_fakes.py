@@ -1,9 +1,9 @@
 """Test doubles for the vehicle side: a clock the test moves and a DMS built from the protocol layer."""
 
-from cabinguard.protocol.ids import DECEL_CAP_DMS2, CanId, Family, RequestType, SystemState
-from cabinguard.protocol.messages import DmsStatus, MrmAck, MrmRequest, VehState
-from cabinguard.protocol.permit import derive_permit
-from cabinguard.protocol.secure_frame import Receiver, Sender
+from salus.protocol.ids import DECEL_CAP_DMS2, CanId, Family, RequestType, SystemState
+from salus.protocol.messages import DmsStatus, MrmAck, MrmRequest, VehState
+from salus.protocol.permit import derive_permit
+from salus.protocol.secure_frame import Receiver, Sender
 
 KEY = bytes(range(16))
 OTHER_KEY = bytes(range(1, 17))

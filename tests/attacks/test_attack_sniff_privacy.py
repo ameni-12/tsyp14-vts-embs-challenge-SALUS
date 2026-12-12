@@ -1,7 +1,7 @@
 import pytest
 
-from cabinguard.attacks.privacy import sniff_privacy
-from cabinguard.protocol.ids import CanId
+from salus.attacks.privacy import sniff_privacy
+from salus.protocol.ids import CanId
 
 
 def _scenarios(rig, opts):
@@ -49,6 +49,6 @@ def test_privacy_needs_scenarios_or_captures(rig, opts):
 
 
 def test_clear_status_payload_never_carries_the_event_class_field():
-    from cabinguard.protocol.messages import DmsStatus
+    from salus.protocol.messages import DmsStatus
     assert "event" not in " ".join(DmsStatus.__dataclass_fields__)
     assert CanId.EMERGENCY_INFO == 0x1A1

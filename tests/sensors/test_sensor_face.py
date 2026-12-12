@@ -5,9 +5,9 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from cabinguard.protocol.ids import Family
-from cabinguard.protocol.interfaces import Hint
-from cabinguard.sensors.face import (
+from salus.protocol.ids import Family
+from salus.protocol.interfaces import Hint
+from salus.sensors.face import (
     LEFT_EYE,
     RIGHT_EYE,
     FaceObservation,
