@@ -1,0 +1,18 @@
+{
+  "description": "Ordinary driving: a steady pulse, an upright driver, hands on the wheel. Nothing should happen.",
+  "tracks": [
+    {"family": "CARDIAC", "source": "scenario-ppg", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9},
+      {"at": 8.0, "score": 0.20, "sqi": 0.7},
+      {"at": 10.0, "score": 0.05, "sqi": 0.9}
+    ]},
+    {"family": "MOTION", "source": "scenario-camera", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9},
+      {"at": 14.0, "score": 0.45, "sqi": 0.8},
+      {"at": 15.0, "score": 0.05, "sqi": 0.9}
+    ]},
+    {"family": "VEHICLE", "source": "scenario-vehicle", "keyframes": [
+      {"at": 0.0, "score": 0.0, "sqi": 1.0}
+    ]}
+  ]
+}

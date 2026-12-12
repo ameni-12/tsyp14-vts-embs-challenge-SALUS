@@ -1,0 +1,18 @@
+{
+  "description": "Sensors fail at 4 s: the camera goes silent and the finger leaves the pulse sensor, which looks like a lost pulse but has no signal quality. Expected: DEGRADED and a warning, never a stop. Both sensors return at 12 s.",
+  "tracks": [
+    {"family": "CARDIAC", "source": "scenario-ppg", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9},
+      {"at": 4.0, "score": 1.0, "sqi": 0.1, "hint": "pulse_loss"},
+      {"at": 12.0, "score": 0.05, "sqi": 0.9}
+    ]},
+    {"family": "MOTION", "source": "scenario-camera", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9},
+      {"at": 4.0, "absent": true},
+      {"at": 12.0, "score": 0.05, "sqi": 0.9}
+    ]},
+    {"family": "VEHICLE", "source": "scenario-vehicle", "keyframes": [
+      {"at": 0.0, "score": 0.0, "sqi": 1.0}
+    ]}
+  ]
+}

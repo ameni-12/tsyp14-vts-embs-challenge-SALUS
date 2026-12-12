@@ -1,0 +1,17 @@
+{
+  "description": "Tonic-clonic seizure: rhythmic jerks from 2 s and no purposeful control of the car, while the pulse stays present and fast. Expected class C2.",
+  "tracks": [
+    {"family": "CARDIAC", "source": "scenario-ppg", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9},
+      {"at": 2.0, "score": 0.25, "sqi": 0.6}
+    ]},
+    {"family": "MOTION", "source": "scenario-camera", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9},
+      {"at": 2.0, "score": 0.95, "sqi": 0.8, "hint": "rhythmic_motion"}
+    ]},
+    {"family": "VEHICLE", "source": "scenario-vehicle", "keyframes": [
+      {"at": 0.0, "score": 0.0, "sqi": 1.0},
+      {"at": 3.0, "score": 0.85, "sqi": 1.0, "hint": "no_driver_input"}
+    ]}
+  ]
+}

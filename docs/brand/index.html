@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SALUS brand book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;family=Outfit:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="brand.css">
+</head>
+<body>
+<header class="cover">
+  <div class="wrap">
+    <img src="logo/salus-logo-reverse.svg" alt="SALUS logo: a steering wheel whose spokes are a heartbeat line, next to the word SALUS">
+    <h1>Brand book</h1>
+    <p>How SALUS looks, sounds and behaves, so that the app, the report, the pitch and the hardware all read as one product.</p>
+    <div class="meta"><span>Version 1.0</span><span>12 December 2026</span><span>Canonical copy: cabinguard/docs/brand/</span></div>
+  </div>
+</header>
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#story">1 Story</a><a href="#logo">2 Logo</a><a href="#colour">3 Colour</a><a href="#type">4 Typography</a><a href="#imagery">5 Imagery and icons</a><a href="#voice">6 Voice</a><a href="#applications">7 Applications</a><a href="#rules">8 Dos and don'ts</a><a href="#versions">Versions</a>
+  </div>
+</nav>
+
+<section id="story"><div class="wrap">
+  <span class="eyebrow">01 STORY</span>
+  <h2>A guardian for the moment a driver can't drive</h2>
+  <p class="lede">A driver who faints, seizes or has a cardiac event at the wheel cannot brake, steer or call for help. SALUS watches for signs that the driver may be unwell, checks with them first, and if there is no answer asks the car for a controlled stop and sends a sealed emergency report.</p>
+  <p>SALUS began as our team's answer to the IEEE TSYP14 CabinGuard-ADI challenge. The name is Latin for health, safety and wellbeing, and Salus was the Roman goddess of safety. Write it in capitals: SALUS. Say it "SAH-loos".</p>
+  <p class="statement">When the driver can't, the car stops safely.</p>
+  <div class="grid">
+    <div class="card"><h3>Mission</h3><p>Bring the car to a safe stop and call for help when the driver cannot.</p></div>
+    <div class="card"><h3>Vision</h3><p>No driver is left alone with a medical emergency at the wheel.</p></div>
+    <div class="card"><h3>Positioning</h3><p>For drivers and the people who share the road with them, SALUS is an in-cabin health guardian that completes the whole chain: notice, check with the driver, stop the car through an authenticated request, and send help a sealed report.</p></div>
+  </div>
+  <h3>Values</h3>
+  <div class="grid">
+    <div class="card"><h3>Safety before cleverness</h3><p>Only the car's own control unit can brake. Two independent signal families must agree before SALUS acts, and losing contact with SALUS never brakes the car.</p></div>
+    <div class="card"><h3>Privacy by default</h3><p>The medical detail travels only inside the encrypted emergency report. Screens and the vehicle bus show a state, never a condition.</p></div>
+    <div class="card"><h3>Honest about limits</h3><p>SALUS is a prototype. We publish the numbers we measured, including the weak ones, and we say what is simulated.</p></div>
+    <div class="card"><h3>Calm under pressure</h3><p>One message, one action per screen. The worse the situation, the fewer the words.</p></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Audience</h3><ul><li><b>Now:</b> the TSYP14 jury and the audience of the live pitch on 22 December 2026.</li><li><b>Later:</b> drivers, their families, and fleets with professional drivers.</li></ul></div>
+    <div class="card"><h3>What SALUS is not</h3><ul><li>Not a medical device. It does not diagnose.</li><li>Not an autopilot. It requests one manoeuvre: a stop.</li><li>Not a surveillance tool. It does not report on how someone drives.</li><li>Not an alarm that only beeps.</li></ul></div>
+  </div>
+  <p class="note"><b>To confirm with the team:</b> the tagline, mission, vision and positioning are a first draft written from the project's design. The "later" audience is an assumption, not research.</p>
+</div></section>
+
+<section id="logo"><div class="wrap">
+  <span class="eyebrow">02 LOGO</span>
+  <h2>The wheel that carries a heartbeat</h2>
+  <p class="lede">The symbol is a steering wheel. Its two side spokes are a heartbeat line, and the lower spoke grows from the beat's lowest point. One idea: the driver's health, held at the wheel.</p>
+  <div class="grid wide">
+    <figure><div class="tile on-paper"><img src="logo/salus-logo.svg" alt="Primary logo on paper"></div><figcaption>Primary logo. Use it wherever there is room.</figcaption></figure>
+    <figure><div class="tile on-ink"><img src="logo/salus-logo-reverse.svg" alt="Reverse logo on ink"></div><figcaption>Reverse logo, for Ink and Slate backgrounds.</figcaption></figure>
+  </div>
+  <div class="grid">
+    <figure><div class="tile on-paper"><img class="stack" src="logo/salus-logo-stacked.svg" alt="Stacked logo"></div><figcaption>Stacked logo, for square and narrow spaces.</figcaption></figure>
+    <figure><div class="tile on-paper"><img class="sym" src="logo/salus-symbol.svg" alt="Symbol"></div><figcaption>Symbol, when the name is already present nearby.</figcaption></figure>
+    <figure><div class="tile on-paper"><img src="logo/salus-wordmark.svg" alt="Wordmark" style="width:200px"></div><figcaption>Wordmark, when the symbol is already present nearby.</figcaption></figure>
+    <figure><div class="tile on-slate"><img class="sym" src="logo/salus-app-icon.svg" alt="App icon"></div><figcaption>App icon. The corner radius is only a preview: the phone applies its own mask.</figcaption></figure>
+  </div>
+  <h3>What changed from the first sketch</h3>
+  <ul>
+    <li>A lower spoke was added, so the symbol reads as a steering wheel and not only as a pulse in a circle.</li>
+    <li>The heartbeat now ends under the ring instead of crossing it.</li>
+    <li>The letters and the ring share one line weight. The S is wider and the dot inside the A is gone, so red appears once, in the beat.</li>
+    <li>A heavier small-size symbol was drawn for 12 to 23 px.</li>
+  </ul>
+  <h3>Construction</h3>
+  <div class="diagram">
+    <svg viewBox="-14 -20 362 130" role="img" aria-label="Construction of the logo on a 100-unit grid">
+      <image href="logo/salus-logo.svg" x="0" y="0" width="334" height="100"/>
+      <g fill="none" stroke="#C42B38" stroke-width="0.5" stroke-dasharray="2 2">
+        <path d="M-10 5.5H344M-10 94.5H344M112 19.5H344M112 80.5H344M-10 50H112M50 -8V98M94.5 -8V98M121.5 -8V98"/>
+      </g>
+      <text x="108" y="-11" text-anchor="middle">27</text><text x="344" y="14" text-anchor="end">letters 61 high</text><text x="50" y="-11" text-anchor="middle">hub</text><text x="-10" y="106">symbol 89 high on a 100-unit grid</text>
+    </svg>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Part</th><th>How it is built</th></tr>
+    <tr><td>Ring</td><td>A circle of radius 40 on a 100-unit grid, line weight 9.</td></tr>
+    <tr><td>Heartbeat</td><td>Line weight 8, round ends and corners. It is drawn first, so the ring covers both ends.</td></tr>
+    <tr><td>Lower spoke</td><td>Line weight 9, straight down from the beat's lowest point to the ring.</td></tr>
+    <tr><td>Wordmark</td><td>Drawn from arcs and straight lines, not typed in a font. Line weight 9, the same as the ring. The letters are 61 units high and centred on the hub.</td></tr>
+    <tr><td>Gap</td><td>27 units between the symbol and the first letter.</td></tr>
+  </table></div>
+  <div class="grid wide">
+    <div>
+      <h3>Clear space</h3>
+      <div class="diagram">
+        <svg viewBox="-56 -56 446 212" role="img" aria-label="Clear space of half the symbol height on every side">
+          <rect x="-50" y="-50" width="434" height="200" fill="#FCE9EA" stroke="#C42B38" stroke-width="0.6" stroke-dasharray="3 3"/>
+          <rect x="0" y="0" width="334" height="100" fill="#FFFFFF"/>
+          <image href="logo/salus-logo.svg" x="0" y="0" width="334" height="100"/>
+          <text x="-25" y="54" text-anchor="middle" style="font-size:13px">X</text><text x="359" y="54" text-anchor="middle" style="font-size:13px">X</text><text x="167" y="-20" text-anchor="middle" style="font-size:13px">X</text><text x="167" y="130" text-anchor="middle" style="font-size:13px">X</text>
+        </svg>
+      </div>
+      <p>Keep a margin of X on every side, where X is half the height of the symbol. Nothing else enters that margin.</p>
+    </div>
+    <div>
+      <h3>Small sizes</h3>
+      <div class="tile on-paper"><div class="sizes">
+        <div><img src="logo/salus-symbol.svg" alt="" width="64" height="64">64</div>
+        <div><img src="logo/salus-symbol.svg" alt="" width="32" height="32">32</div>
+        <div><img src="logo/salus-symbol.svg" alt="" width="24" height="24">24</div>
+        <div><img src="logo/salus-symbol-small.svg" alt="" width="20" height="20">20 small</div>
+        <div><img src="logo/salus-symbol-small.svg" alt="" width="16" height="16">16 small</div>
+        <div><img src="logo/salus-symbol-small.svg" alt="" width="12" height="12">12 small</div>
+      </div></div>
+      <p>Below 24 px, switch to the small symbol: heavier lines, a simpler beat, no lower spoke.</p>
+    </div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Version</th><th>Smallest on screen</th><th>Smallest in print</th></tr>
+    <tr><td>Primary logo</td><td class="num">120 px wide</td><td class="num">30 mm wide</td></tr>
+    <tr><td>Stacked logo</td><td class="num">72 px wide</td><td class="num">20 mm wide</td></tr>
+    <tr><td>Symbol</td><td class="num">24 px</td><td class="num">8 mm</td></tr>
+    <tr><td>Small symbol</td><td class="num">12 px</td><td class="num">5 mm</td></tr>
+  </table></div>
+  <p class="note"><b>Checked on screen only.</b> The print sizes are a starting rule and have not been proofed on paper.</p>
+  <h3>Colour versions</h3>
+  <div class="grid narrow">
+    <figure><div class="tile on-white"><img src="logo/salus-logo-black.svg" alt="Black logo" style="width:150px"></div><figcaption>Black, for one-colour print and engraving.</figcaption></figure>
+    <figure><div class="tile on-red"><img src="logo/salus-logo-white.svg" alt="White logo on red" style="width:150px"></div><figcaption>White, the only version allowed on Signal red.</figcaption></figure>
+    <figure><div class="tile on-slate"><img src="logo/salus-logo-reverse.svg" alt="Reverse logo on slate" style="width:150px"></div><figcaption>Reverse on Slate.</figcaption></figure>
+    <figure><div class="tile on-ink"><img class="sym" src="logo/salus-symbol-reverse.svg" alt="Reverse symbol" style="width:80px"></div><figcaption>Reverse symbol on Ink.</figcaption></figure>
+  </div>
+  <h3>Files</h3>
+  <div class="scroll"><table>
+    <tr><th>File in docs/brand/logo/</th><th>Use</th></tr>
+    <tr><td class="mono">salus-logo.svg, -reverse, -black, -white</td><td>Primary horizontal logo in its four colour versions</td></tr>
+    <tr><td class="mono">salus-logo-stacked.svg, -reverse</td><td>Square and narrow spaces, slide corners, stickers</td></tr>
+    <tr><td class="mono">salus-symbol.svg, -reverse, -black, -white</td><td>Symbol alone, 24 px and larger</td></tr>
+    <tr><td class="mono">salus-symbol-small.svg, -reverse</td><td>Favicon, status bar, anything under 24 px</td></tr>
+    <tr><td class="mono">salus-wordmark.svg, -reverse</td><td>Name alone, next to an existing symbol</td></tr>
+    <tr><td class="mono">salus-app-icon.svg, -light</td><td>App icon artwork on Ink or Paper</td></tr>
+    <tr><td class="mono">png/salus-app-icon.png (1024), salus-symbol.png (512), salus-logo.png, salus-logo-reverse.png (1670 × 500)</td><td>Bitmap exports for the mobile app and slides</td></tr>
+  </table></div>
+</div></section>
+
+<section id="colour"><div class="wrap">
+  <span class="eyebrow">03 COLOUR</span>
+  <h2>Signal red, used once</h2>
+  <p class="lede">Red is a signal, not a decoration. In the product it appears in two places only: the heartbeat of the logo and the emergency state. Everything else is Paper, Ink and Slate.</p>
+  <div class="grid">
+    <div class="swatch"><div class="chip" style="background:#161C22;color:#FAF6F3">Ink</div><dl><dt>HEX</dt><dd>#161C22</dd><dt>RGB</dt><dd>22, 28, 34</dd><dt>HSL</dt><dd>210, 21%, 11%</dd><dt>CMYK</dt><dd>35, 18, 0, 87</dd></dl><p>Text, the wordmark, dark surfaces.</p></div>
+    <div class="swatch"><div class="chip" style="background:#22303C;color:#FAF6F3">Slate</div><dl><dt>HEX</dt><dd>#22303C</dd><dt>RGB</dt><dd>34, 48, 60</dd><dt>HSL</dt><dd>208, 28%, 18%</dd><dt>CMYK</dt><dd>43, 20, 0, 76</dd></dl><p>The wheel, headers, cards on dark.</p></div>
+    <div class="swatch"><div class="chip" style="background:#E63946;color:#FFFFFF">Signal red</div><dl><dt>HEX</dt><dd>#E63946</dd><dt>RGB</dt><dd>230, 57, 70</dd><dt>HSL</dt><dd>355, 78%, 56%</dd><dt>CMYK</dt><dd>0, 75, 70, 10</dd></dl><p>The heartbeat and the emergency state.</p></div>
+    <div class="swatch"><div class="chip" style="background:#FAF6F3;color:#161C22">Paper</div><dl><dt>HEX</dt><dd>#FAF6F3</dd><dt>RGB</dt><dd>250, 246, 243</dd><dt>HSL</dt><dd>26, 41%, 97%</dd><dt>CMYK</dt><dd>0, 2, 3, 2</dd></dl><p>The default light background.</p></div>
+  </div>
+  <h3>How much of each</h3>
+  <div class="ratio" role="img" aria-label="About 60 percent Paper or Ink, 30 percent Slate and neutrals, under 10 percent Signal red"><span style="flex:60;background:#FAF6F3;color:#161C22;border:1px solid #C7D0D9">60% Paper or Ink</span><span style="flex:32;background:#22303C;color:#FAF6F3">30% Slate and neutrals</span><span style="flex:8;background:#E63946;color:#fff">red</span></div>
+  <h3>Neutrals and supporting colours</h3>
+  <div class="scroll"><table>
+    <tr><th>Name</th><th>HEX</th><th>RGB</th><th>Use</th></tr>
+    <tr><td>White</td><td class="num">#FFFFFF</td><td class="num">255, 255, 255</td><td>Cards on Paper, text on red buttons</td></tr>
+    <tr><td>Mist</td><td class="num">#E8EDF2</td><td class="num">232, 237, 242</td><td>Dividers, table headers, quiet panels</td></tr>
+    <tr><td>Fog</td><td class="num">#C7D0D9</td><td class="num">199, 208, 217</td><td>Borders, secondary text on Ink</td></tr>
+    <tr><td>Steel</td><td class="num">#8494A3</td><td class="num">132, 148, 163</td><td>Disabled and "no link" states. Not for text on Paper.</td></tr>
+    <tr><td>Graphite</td><td class="num">#4B5B6A</td><td class="num">75, 91, 106</td><td>Secondary text on Paper</td></tr>
+    <tr><td>Deep red</td><td class="num">#C42B38</td><td class="num">196, 43, 56</td><td>Red for small text, links and small buttons</td></tr>
+    <tr><td>Red tint</td><td class="num">#FCE9EA</td><td class="num">252, 233, 234</td><td>Background of an emergency note in documents</td></tr>
+    <tr><td>Safe green</td><td class="num">#187A50</td><td class="num">24, 122, 80</td><td>"Monitoring, all good" on light backgrounds</td></tr>
+    <tr><td>Safe green light</td><td class="num">#2FB37A</td><td class="num">47, 179, 122</td><td>The same state on Ink and Slate</td></tr>
+    <tr><td>Caution amber</td><td class="num">#F2A413</td><td class="num">242, 164, 19</td><td>Check-in with the driver. Always with Ink text.</td></tr>
+  </table></div>
+  <h3>State colours</h3>
+  <p>The colour of a screen follows the state of the system. Each state also carries a word, so colour is never the only signal.</p>
+  <div class="scroll"><table>
+    <tr><th>What the driver sees</th><th>System states</th><th>Colour</th></tr>
+    <tr><td><span class="pill ok">Monitoring</span></td><td class="num">MONITORING</td><td>Safe green as an accent on Paper or Ink</td></tr>
+    <tr><td><span class="pill warn">Are you OK?</span></td><td class="num">SUSPECT, ALERT, VERIFICATION</td><td>Caution amber, full screen during ALERT and VERIFICATION</td></tr>
+    <tr><td><span class="pill stop">Stopping safely</span></td><td class="num">MRM_REQUESTED, DECELERATING, STOPPED</td><td>Signal red, full screen, large text only</td></tr>
+    <tr><td><span class="pill off">No link to the car</span></td><td class="num">link lost</td><td>Steel and Mist. Never red: nothing is being done.</td></tr>
+  </table></div>
+  <h3>Contrast</h3>
+  <p>Ratios are calculated with the WCAG 2 formula. Normal text needs 4.5 to 1, large text (24 px, or 19 px bold) and graphics need 3 to 1.</p>
+  <div class="scroll"><table>
+    <tr><th>Pair</th><th>Ratio</th><th>Verdict</th></tr>
+    <tr><td>Ink on Paper, Paper on Ink</td><td class="num">15.97</td><td class="pass">Any text</td></tr>
+    <tr><td>Paper on Slate</td><td class="num">12.56</td><td class="pass">Any text</td></tr>
+    <tr><td>Graphite on Paper</td><td class="num">6.51</td><td class="pass">Any text</td></tr>
+    <tr><td>Steel on Ink</td><td class="num">5.51</td><td class="pass">Any text</td></tr>
+    <tr><td>Deep red on Paper</td><td class="num">5.21</td><td class="pass">Any text</td></tr>
+    <tr><td>White on Deep red</td><td class="num">5.60</td><td class="pass">Any text</td></tr>
+    <tr><td>White on Safe green</td><td class="num">5.33</td><td class="pass">Any text</td></tr>
+    <tr><td>Safe green light on Ink</td><td class="num">6.42</td><td class="pass">Any text</td></tr>
+    <tr><td>Ink on Caution amber</td><td class="num">8.25</td><td class="pass">Any text</td></tr>
+    <tr><td>White on Signal red</td><td class="num">4.17</td><td class="limit">Large text only</td></tr>
+    <tr><td>Signal red on Ink</td><td class="num">4.12</td><td class="limit">Large text and graphics only</td></tr>
+    <tr><td>Signal red on Paper</td><td class="num">3.88</td><td class="limit">Large text and graphics only</td></tr>
+    <tr><td>Signal red on Slate</td><td class="num">3.24</td><td class="limit">Graphics only</td></tr>
+    <tr><td>Steel on Paper</td><td class="num">2.90</td><td class="limit">Not for text</td></tr>
+  </table></div>
+  <p class="note"><b>Print:</b> the CMYK values are calculated from the screen colours and have not been proofed. No Pantone match has been chosen. Ask the printer for a proof before printing anything that matters.</p>
+</div></section>
+
+<section id="type"><div class="wrap">
+  <span class="eyebrow">04 TYPOGRAPHY</span>
+  <h2>Round headlines, plain reading, one family for two languages</h2>
+  <p class="lede">Outfit echoes the circles of the logo in headlines. IBM Plex carries everything that is read, in Latin and Arabic script, and its mono cut sets technical data. All are open-source fonts under the SIL Open Font License.</p>
+  <div class="grid two">
+    <div class="card specimen"><span class="label">DISPLAY: OUTFIT 600</span><span class="big f-display">Are you OK?</span><span class="f-display" style="font-size:22px;font-weight:500">Stopping safely. Help is on the way.</span></div>
+    <div class="card specimen"><span class="label">TEXT: IBM PLEX SANS 400 / 600</span><span class="f-body" style="font-size:18px">SALUS checks with the driver before it asks the car to stop.</span><span class="f-body" style="font-size:15px;color:var(--graphite)">Two independent signal families must agree. Only the car's control unit can brake.</span></div>
+    <div class="card specimen"><span class="label">ARABIC: IBM PLEX SANS ARABIC 400 / 600</span><span class="big f-arabic" lang="ar" style="font-weight:600">لاباس عليك؟</span><span class="f-arabic" lang="ar" style="font-size:18px">أنا لاباس</span></div>
+    <div class="card specimen"><span class="label">DATA: IBM PLEX MONO 400 / 500</span><span class="f-mono" style="font-size:18px">0x0F0 MRM_REQUEST</span><span class="f-mono" style="font-size:15px;color:var(--graphite)">macro-F1 0.504 ± 0.026 · decel ≤ 2.5 m/s²</span></div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Style</th><th>Font</th><th>Size / line height</th><th>Use</th></tr>
+    <tr><td>Display</td><td>Outfit 600</td><td class="num">48 / 52</td><td>Cover pages, slide titles</td></tr>
+    <tr><td>Driving alert</td><td>Outfit 600</td><td class="num">32 / 36 minimum</td><td>The one message on a driving-mode screen</td></tr>
+    <tr><td>Heading 1</td><td>Outfit 600</td><td class="num">32 / 38</td><td>Section titles</td></tr>
+    <tr><td>Heading 2</td><td>Outfit 600</td><td class="num">24 / 30</td><td>Sub-sections, card titles on slides</td></tr>
+    <tr><td>Heading 3</td><td>Outfit 600</td><td class="num">19 / 25</td><td>Card titles</td></tr>
+    <tr><td>Body</td><td>IBM Plex Sans 400</td><td class="num">16 / 24</td><td>Paragraphs, app text</td></tr>
+    <tr><td>Small</td><td>IBM Plex Sans 400</td><td class="num">14 / 20</td><td>Captions, table cells</td></tr>
+    <tr><td>Data</td><td>IBM Plex Mono 400</td><td class="num">14 / 20</td><td>Frame IDs, measurements, code</td></tr>
+  </table></div>
+  <ul>
+    <li>Sentence case everywhere. Only the name SALUS is in capitals.</li>
+    <li>Weights 400 for reading, 500 and 600 for headlines and emphasis. No 700, no light, no italics for emphasis, no underlines except links.</li>
+    <li>In driving mode, one message per screen and nothing smaller than 32 px that the driver must read.</li>
+    <li>Arabic text is set right to left in IBM Plex Sans Arabic, two sizes up from the Latin size next to it if they share a line.</li>
+    <li>Fallbacks: Segoe UI, Helvetica Neue or Arial for Latin; Noto Sans Arabic or Tahoma for Arabic; Consolas for data.</li>
+  </ul>
+  <p class="note"><b>Not applied yet:</b> these fonts and sizes are not in the mobile app or the phone alert page yet. The 32 px driving rule is a starting point and has not been tested on a phone in a car.</p>
+</div></section>
+
+<section id="imagery"><div class="wrap">
+  <span class="eyebrow">05 IMAGERY AND ICONS</span>
+  <h2>Real cabins, quiet pictures, round-ended lines</h2>
+  <div class="grid wide">
+    <div class="card"><h3>Photography</h3><ul><li>Show real cabins and real hands on a wheel, in daylight or at dusk.</li><li>Show the calm before and the help after. Never stage a collapse.</li><li>No crash pictures, no blood, no hospital stock photos.</li><li>No face that can be recognised without that person's written consent.</li><li>To place text over a photo, cover it with Ink at 60% and use Paper text.</li></ul></div>
+    <div class="card"><h3>Diagrams</h3><ul><li>Slate lines on Paper, labels in IBM Plex Sans, data in IBM Plex Mono.</li><li>Red marks one thing only: the emergency path.</li><li>Label every simulated part as simulated.</li><li>One diagram, one question answered.</li></ul></div>
+  </div>
+  <h3>Icons</h3>
+  <p>Icons are outlines on a 24-unit grid, line weight 2, with round ends and corners, like the logo. They are Slate on light backgrounds and Paper on dark ones, never red. An open-source outline set with round ends can supply the rest; check its licence before shipping.</p>
+  <div class="icons">
+    <figure><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 12v9"/></svg><figcaption>Drive</figcaption></figure>
+    <figure><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l2-5 4 10 2-5h7"/></svg><figcaption>Pulse</figcaption></figure>
+    <figure><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg><figcaption>Protected</figcaption></figure>
+    <figure><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><figcaption>Voice</figcaption></figure>
+    <figure><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><figcaption>Sealed</figcaption></figure>
+    <figure><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg><figcaption>Phone</figcaption></figure>
+  </div>
+  <p class="note"><b>No photo library exists yet.</b> These are rules for choosing pictures, not a set of approved pictures.</p>
+</div></section>
+
+<section id="voice"><div class="wrap">
+  <span class="eyebrow">06 VOICE</span>
+  <h2>A calm passenger who knows what to do</h2>
+  <div class="grid">
+    <div class="card"><h3>Calm, not alarming</h3><p>Short sentences, no capitals for shouting, no exclamation marks. The situation is serious enough.</p></div>
+    <div class="card"><h3>Plain, not clinical</h3><p>"You may be unwell", not a medical term. SALUS cannot know what is wrong, so it never names a condition.</p></div>
+    <div class="card"><h3>Honest, not overselling</h3><p>Say what was measured and what was simulated. A weak number stated clearly is worth more than a strong adjective.</p></div>
+    <div class="card"><h3>Respectful, not bossy</h3><p>SALUS asks before it acts and never blames the driver.</p></div>
+  </div>
+  <h3>Tone by moment</h3>
+  <div class="scroll"><table>
+    <tr><th>Moment</th><th>Tone</th><th>Example</th></tr>
+    <tr><td>Monitoring</td><td>Nearly silent</td><td>"Monitoring. All good."</td></tr>
+    <tr><td>Check-in</td><td>Direct, warm</td><td>"Are you OK? Tap I'm OK."</td></tr>
+    <tr><td>No answer</td><td>Factual, says what happens next</td><td>"No answer. The car will slow down and stop."</td></tr>
+    <tr><td>Controlled stop</td><td>Steady</td><td>"Stopping safely. Help is being called."</td></tr>
+    <tr><td>Stopped</td><td>Reassuring</td><td>"The car has stopped. An emergency report has been sent."</td></tr>
+    <tr><td>Driver responded</td><td>Light, brief</td><td>"Good. Still with you."</td></tr>
+    <tr><td>No link to the car</td><td>Plain, no drama</td><td>"No link to the car. SALUS can't ask for a stop right now."</td></tr>
+    <tr><td>Report and pitch</td><td>Precise</td><td>Numbers with their unit, their test set and their limit.</td></tr>
+  </table></div>
+  <div class="grid wide">
+    <div class="card"><h3>Words we use</h3><p>driver · check-in · controlled stop · emergency report · emergency centre · may be unwell · prototype · simulated</p></div>
+    <div class="card"><h3>Words we avoid</h3><p>patient · diagnose, diagnosis · heart attack, stroke (we can't know) · autopilot, self-driving · guaranteed, 100% · AI doctor · don't panic</p></div>
+  </div>
+  <h3>Side by side</h3>
+  <div class="vs">
+    <div class="dont"><span class="tag">NOT THIS</span>"WARNING!!! CARDIAC EVENT DETECTED"</div>
+    <div class="say"><span class="tag">THIS</span>"Are you OK? Tap I'm OK."</div>
+    <div class="dont"><span class="tag">NOT THIS</span>"SALUS diagnoses heart attacks with AI."</div>
+    <div class="say"><span class="tag">THIS</span>"SALUS notices signs that a driver may be unwell and checks with them first."</div>
+    <div class="dont"><span class="tag">NOT THIS</span>"Our ECG model is 81% accurate."</div>
+    <div class="say"><span class="tag">THIS</span>"On 22 unseen patients the ECG model reaches a macro-F1 of 0.504 ± 0.026 over three seeds, against 0.235 for always answering normal. It is not part of the braking decision."</div>
+    <div class="dont"><span class="tag">NOT THIS</span>"Report sent to emergency services." (in a demo)</div>
+    <div class="say"><span class="tag">THIS</span>"Report sent to the demo emergency centre." The centre is simulated in the prototype, so demos say so.</div>
+  </div>
+  <h3>Two languages</h3>
+  <p>SALUS speaks English and Tunisian Arabic. Tunisian lines use everyday spoken words in Arabic script, as short as the English ones: <span lang="ar" dir="rtl">لاباس عليك؟</span> for "Are you OK?" and <span lang="ar" dir="rtl">أنا لاباس</span> for "I'm OK". Never mix the two languages in one sentence.</p>
+  <p class="note"><b>To confirm:</b> every Tunisian line needs a check by a native speaker on the team before it goes into the app or the voice agent. The voice agent is planned, not built.</p>
+</div></section>
+
+<section id="applications"><div class="wrap">
+  <span class="eyebrow">07 APPLICATIONS</span>
+  <h2>The brand at work</h2>
+  <p>These are illustrations of the rules with example values. They are not screenshots of the built app.</p>
+  <h3>Mobile app</h3>
+  <div class="mocks">
+    <figure class="fit"><div class="phone"><header><img src="logo/salus-logo.svg" alt=""><span class="pill ok" style="font-size:11px">Monitoring</span></header><main><div class="stat">Heart rate (example)<b>72 bpm</b></div><div class="stat">Last drive (example)<b>38 min</b></div><div class="stat">Link to the car<b style="font-size:16px">Connected</b></div></main><footer><span>Home</span><span class="wheel"><img src="logo/salus-symbol-reverse.svg" alt="Drive"></span><span>Data</span></footer></div><figcaption>Home. The wheel button in the centre starts driving mode.</figcaption></figure>
+    <figure class="fit"><div class="phone alert"><div class="full"><h4>Are you OK?</h4><p>Tap I'm OK, or press the cancel button.</p><div class="btn">I'm OK</div></div></div><figcaption>Check-in. Amber, one question, one button.</figcaption></figure>
+    <figure class="fit"><div class="phone stop"><div class="full"><h4>Stopping safely</h4><p>The car is slowing down. Help is being called.</p><div class="btn">Emergency report: sending</div></div></div><figcaption>Controlled stop. The only full red screen.</figcaption></figure>
+  </div>
+  <h3>App icon and favicon</h3>
+  <div class="icons-row"><img src="logo/salus-app-icon.svg" alt="App icon on Ink" width="96" height="96"><img src="logo/salus-app-icon-light.svg" alt="App icon on Paper" width="96" height="96" style="border:1px solid var(--fog)"><img src="logo/salus-app-icon.svg" alt="" width="48" height="48"><img src="logo/salus-symbol-small.svg" alt="Favicon" width="32" height="32" style="border-radius:0"><img src="logo/salus-symbol-small.svg" alt="" width="16" height="16" style="border-radius:0"></div>
+  <h3>Pitch, report and hardware</h3>
+  <div class="mocks">
+    <figure><div class="slide"><img src="logo/salus-logo-reverse.svg" alt=""><p>When the driver can't,<br>the car stops safely.</p><small>IEEE TSYP14 · CabinGuard-ADI challenge · live pitch, 22 December 2026</small></div><figcaption>Title slide. Ink background, reverse logo top left, one sentence.</figcaption></figure>
+    <figure class="fit"><div class="cover-a4"><img src="logo/salus-logo.svg" alt=""><div><div class="bar"></div><h4>Technical report</h4><p>In-cabin detection of driver incapacitation, secured controlled stop and sealed emergency report</p></div><p>IEEE TSYP14 · CabinGuard-ADI challenge</p></div><figcaption>Report cover. Paper or white, one red bar.</figcaption></figure>
+    <figure class="fit"><div class="sticker"><img src="logo/salus-symbol-reverse.svg" alt=""><div><b>SALUS</b><span>ECU board, prototype</span></div></div><figcaption>Label for a prototype board or its box.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="rules"><div class="wrap">
+  <span class="eyebrow">08 DOS AND DON'TS</span>
+  <h2>The short list people actually use</h2>
+  <h3>Logo</h3>
+  <div class="grid">
+    <div class="rule do"><div class="tile on-paper"><img src="logo/salus-logo.svg" alt=""></div><p><span class="tag"></span>Use the primary logo on Paper or White.</p></div>
+    <div class="rule do"><div class="tile on-ink"><img src="logo/salus-logo-reverse.svg" alt=""></div><p><span class="tag"></span>Use the reverse logo on Ink or Slate.</p></div>
+    <div class="rule do"><div class="tile on-red"><img src="logo/salus-logo-white.svg" alt=""></div><p><span class="tag"></span>Use the white logo on Signal red.</p></div>
+    <div class="rule no"><div class="tile on-paper"><img class="x-stretch" src="logo/salus-logo.svg" alt=""></div><p><span class="tag"></span>Stretch or squeeze it.</p></div>
+    <div class="rule no"><div class="tile on-paper"><img class="x-rotate" src="logo/salus-logo.svg" alt=""></div><p><span class="tag"></span>Rotate it. The lower spoke always points down.</p></div>
+    <div class="rule no"><div class="tile on-paper"><img class="x-recolor" src="logo/salus-logo.svg" alt=""></div><p><span class="tag"></span>Change the colours. The beat is red or one-colour, nothing else.</p></div>
+    <div class="rule no"><div class="tile on-paper"><img class="x-shadow" src="logo/salus-logo.svg" alt=""></div><p><span class="tag"></span>Add shadows, outlines, glows or gradients.</p></div>
+    <div class="rule no"><div class="tile on-red"><img src="logo/salus-logo.svg" alt=""></div><p><span class="tag"></span>Put the colour logo on red. The beat disappears.</p></div>
+    <div class="rule no"><div class="tile on-photo"><img src="logo/salus-logo.svg" alt=""></div><p><span class="tag"></span>Place it on a busy picture or pattern.</p></div>
+    <div class="rule no"><div class="tile on-paper"><img class="x-tiny" src="logo/salus-logo.svg" alt=""></div><p><span class="tag"></span>Shrink the full logo below 120 px. Use the small symbol.</p></div>
+  </div>
+  <div class="grid wide">
+    <div class="card"><h3>Colour</h3><ul><li><b>Do</b> keep red for the logo's beat and the emergency state.</li><li><b>Do</b> pair every state colour with a word.</li><li><b>Don't</b> use red for buttons, links, charts or decoration in the app. Use Deep red for links in documents.</li><li><b>Don't</b> set small text in Signal red or in Steel on Paper.</li><li><b>Don't</b> put white text on Caution amber. Use Ink.</li></ul></div>
+    <div class="card"><h3>Type</h3><ul><li><b>Do</b> use Outfit for headlines and IBM Plex for reading.</li><li><b>Do</b> write in sentence case.</li><li><b>Don't</b> type the name in a font to replace the wordmark.</li><li><b>Don't</b> set whole sentences in capitals.</li><li><b>Don't</b> put more than one message on a driving-mode screen.</li></ul></div>
+    <div class="card"><h3>Layout</h3><ul><li><b>Do</b> keep the clear space around the logo.</li><li><b>Do</b> place the logo top left on slides and documents.</li><li><b>Don't</b> use the logo twice on one screen or page.</li><li><b>Don't</b> box the logo or put it in a circle.</li></ul></div>
+    <div class="card"><h3>Voice</h3><ul><li><b>Do</b> say what happens next.</li><li><b>Do</b> state numbers with their test set and their limit.</li><li><b>Don't</b> name a medical condition.</li><li><b>Don't</b> promise that SALUS saves lives or never fails.</li><li><b>Don't</b> present simulated parts as real.</li></ul></div>
+  </div>
+</div></section>
+
+<footer class="end" id="versions"><div class="wrap">
+  <h3>Versions</h3>
+  <div class="scroll"><table>
+    <tr><th>Version</th><th>Date</th><th>What changed</th></tr>
+    <tr><td class="num">1.0</td><td class="num">12 Dec 2026</td><td>First issue. Wheel-and-pulse logo refined, Signal red palette, typography, voice and application rules.</td></tr>
+  </table></div>
+  <h3>Open items</h3>
+  <ul>
+    <li>No trademark, domain or logo-similarity search has been done for the name or the symbol.</li>
+    <li>Print colours are not proofed and no Pantone match is chosen.</li>
+    <li>The fonts, colours and wording are not yet applied in the mobile app or the phone alert page.</li>
+    <li>Tunisian lines need a native-speaker check.</li>
+    <li>Tagline, mission, vision and positioning are drafts for the team to confirm.</li>
+  </ul>
+</div></footer>
+</body>
+</html>

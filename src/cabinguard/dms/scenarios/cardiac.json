@@ -1,0 +1,17 @@
+{
+  "description": "Cardiac arrest at the wheel: the pulse disappears at 2 s, the driver slumps and lets go of the controls, and nobody answers the prompt. Expected class C1.",
+  "tracks": [
+    {"family": "CARDIAC", "source": "scenario-ppg", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9},
+      {"at": 2.0, "score": 0.95, "sqi": 0.9, "hint": "pulse_loss"}
+    ]},
+    {"family": "MOTION", "source": "scenario-camera", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9},
+      {"at": 2.5, "score": 0.90, "sqi": 0.85, "hint": "collapse"}
+    ]},
+    {"family": "VEHICLE", "source": "scenario-vehicle", "keyframes": [
+      {"at": 0.0, "score": 0.0, "sqi": 1.0},
+      {"at": 4.0, "score": 0.80, "sqi": 1.0, "hint": "no_driver_input"}
+    ]}
+  ]
+}

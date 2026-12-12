@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+dist/
+
+# Firmware build output
+firmware/host/build/
+.pio/
+
+# Keys, certificates and local settings never belong in the repository.
+# (mobile/.gitignore re-allows the laptop authority's public certificate only.)
+*.pem
+*.key
+*.p12
+*.jks
+.env
+.env.*
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

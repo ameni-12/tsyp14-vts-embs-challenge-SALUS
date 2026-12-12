@@ -1,0 +1,513 @@
+{
+  "model": "CabinGuard-ADI ECGBeatNet - single-lead (MLII) heartbeat classifier, AAMI classes N/S/V/F/Q",
+  "intended_use": "Bench replay of clinical ECG recordings and cardiac-vs-other cause hint in the emergency report. Not a medical device; not used to decide incapacitation.",
+  "dataset": {
+    "kaggle_slug": "mondejar/mitbih-database",
+    "kaggle_url": "https://www.kaggle.com/datasets/mondejar/mitbih-database",
+    "kaggle_licence": "CC0: Public Domain",
+    "source": "Moody GB, Mark RG. MIT-BIH Arrhythmia Database v1.0.0, PhysioNet, doi:10.13026/C2F305",
+    "layout_used": [
+      "csv"
+    ],
+    "lead": "MLII",
+    "sampling_rate_hz": 360
+  },
+  "split": {
+    "scheme": "inter-patient, de Chazal et al. 2004 (IEEE TBME 51(7):1196-1206)",
+    "train_records": [
+      101,
+      108,
+      109,
+      112,
+      114,
+      115,
+      116,
+      119,
+      122,
+      201,
+      203,
+      207,
+      208,
+      209,
+      215,
+      223,
+      230
+    ],
+    "val_records": [
+      106,
+      118,
+      124,
+      205,
+      220
+    ],
+    "test_records": [
+      100,
+      103,
+      105,
+      111,
+      113,
+      117,
+      121,
+      123,
+      200,
+      202,
+      210,
+      212,
+      213,
+      214,
+      219,
+      221,
+      222,
+      228,
+      231,
+      232,
+      233,
+      234
+    ],
+    "excluded_paced": [
+      102,
+      104,
+      107,
+      217
+    ],
+    "note": "records 201 (DS1) and 202 (DS2) are the same subject",
+    "beats": {
+      "train": [
+        36100,
+        719,
+        3134,
+        398,
+        8
+      ],
+      "val": [
+        9724,
+        224,
+        654,
+        16,
+        0
+      ],
+      "test": [
+        44218,
+        1836,
+        3219,
+        388,
+        7
+      ],
+      "order": [
+        "N",
+        "S",
+        "V",
+        "F",
+        "Q"
+      ]
+    }
+  },
+  "preprocessing": {
+    "bandpass_hz": [
+      0.5,
+      40.0
+    ],
+    "filter": "Butterworth order 3, zero-phase (sosfiltfilt)",
+    "window_samples_before_after_r": [
+      90,
+      166
+    ],
+    "rr_features": [
+      "pre_rr_s",
+      "post_rr_s",
+      "local_rr_s(last 10)",
+      "pre/local",
+      "post/local"
+    ],
+    "in_model": "per-window z-score; RR standardisation with training mean/std",
+    "rr_mean": [
+      0.7598437070846558,
+      0.7598671913146973,
+      0.7598684430122375,
+      0.9997659921646118,
+      1.0048930644989014
+    ],
+    "rr_std": [
+      0.5463945865631104,
+      0.5464178919792175,
+      0.239446759223938,
+      0.1600920706987381,
+      0.5239336490631104
+    ],
+    "r_peaks": "reference annotations (not a detector)"
+  },
+  "training": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "chosen_seed": 42,
+    "selection": "best validation macro F1 (N,S,V,F)",
+    "best_epoch": 12,
+    "max_epochs": 40,
+    "patience": 8,
+    "batch_size": 512,
+    "lr": 0.002,
+    "weight_decay": 0.0001,
+    "optimizer": "AdamW + cosine",
+    "class_weights": [
+      1.0,
+      7.085804335967914,
+      3.3939395666022936,
+      9.523839435224625,
+      30.0
+    ],
+    "mixed_precision": true,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.5065636563634561,
+        "val_macro_f1": 0.46056957571578433,
+        "seconds": 5.46326208114624
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1898837038062574,
+        "val_macro_f1": 0.6498202679438981,
+        "seconds": 0.8265647888183594
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.14047438904494264,
+        "val_macro_f1": 0.44312527723970113,
+        "seconds": 0.8282504081726074
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.11217716584178394,
+        "val_macro_f1": 0.6346004109180781,
+        "seconds": 0.8383781909942627
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.09684363991781217,
+        "val_macro_f1": 0.521787211740042,
+        "seconds": 0.8384444713592529
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.08302136143324408,
+        "val_macro_f1": 0.7417095919475036,
+        "seconds": 0.8332328796386719
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.0757107660060836,
+        "val_macro_f1": 0.610095471183051,
+        "seconds": 0.8372170925140381
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.06536171836526301,
+        "val_macro_f1": 0.7208460974973836,
+        "seconds": 0.8798501491546631
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.06239973958614454,
+        "val_macro_f1": 0.6166243893412744,
+        "seconds": 0.880014181137085
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.05205221275440538,
+        "val_macro_f1": 0.5933945852225135,
+        "seconds": 0.8520586490631104
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.05229764298229827,
+        "val_macro_f1": 0.5964927359128815,
+        "seconds": 0.834057092666626
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.041307022742975624,
+        "val_macro_f1": 0.7441829789006065,
+        "seconds": 0.8480451107025146
+      },
+      {
+        "epoch": 13,
+        "train_loss": 0.039867858880910996,
+        "val_macro_f1": 0.7084200943165974,
+        "seconds": 0.841994047164917
+      },
+      {
+        "epoch": 14,
+        "train_loss": 0.038475929008251156,
+        "val_macro_f1": 0.6374194029007788,
+        "seconds": 0.847339391708374
+      },
+      {
+        "epoch": 15,
+        "train_loss": 0.03130793888826583,
+        "val_macro_f1": 0.6625401107580793,
+        "seconds": 0.850588321685791
+      },
+      {
+        "epoch": 16,
+        "train_loss": 0.02691493483398776,
+        "val_macro_f1": 0.6793426317069509,
+        "seconds": 0.8682277202606201
+      },
+      {
+        "epoch": 17,
+        "train_loss": 0.030480628759008577,
+        "val_macro_f1": 0.6938065224090485,
+        "seconds": 0.8808846473693848
+      },
+      {
+        "epoch": 18,
+        "train_loss": 0.028770686412671945,
+        "val_macro_f1": 0.7167547943858187,
+        "seconds": 0.876878023147583
+      },
+      {
+        "epoch": 19,
+        "train_loss": 0.021380498128892818,
+        "val_macro_f1": 0.6025767168060899,
+        "seconds": 0.8320529460906982
+      },
+      {
+        "epoch": 20,
+        "train_loss": 0.02350945465104065,
+        "val_macro_f1": 0.6243897851835767,
+        "seconds": 0.8335151672363281
+      }
+    ]
+  },
+  "parameters": 69301,
+  "metrics_test_ds2": {
+    "confusion_matrix": [
+      [
+        36813,
+        1019,
+        1001,
+        5379,
+        6
+      ],
+      [
+        483,
+        400,
+        912,
+        41,
+        0
+      ],
+      [
+        53,
+        29,
+        3101,
+        36,
+        0
+      ],
+      [
+        345,
+        1,
+        21,
+        21,
+        0
+      ],
+      [
+        1,
+        0,
+        6,
+        0,
+        0
+      ]
+    ],
+    "per_class": {
+      "support": [
+        44218,
+        1836,
+        3219,
+        388,
+        7
+      ],
+      "predicted": [
+        37695,
+        1449,
+        5041,
+        5477,
+        6
+      ],
+      "sensitivity": [
+        0.8325342620652223,
+        0.2178649237472767,
+        0.9633426529978254,
+        0.05412371134020619,
+        0.0
+      ],
+      "ppv": [
+        0.9766016713091922,
+        0.27605244996549344,
+        0.6151557230708192,
+        0.00383421581157568,
+        0.0
+      ],
+      "f1": [
+        0.8988316872779657,
+        0.243531202435312,
+        0.7508474576271187,
+        0.007161125319693095,
+        0.0
+      ]
+    },
+    "macro_f1_NSVF": 0.47509286816502233,
+    "macro_f1_5class": 0.38007429453201785,
+    "accuracy": 0.8120922928243537
+  },
+  "metrics_test_bootstrap_ci95_macro_f1_NSVF": [
+    0.3881068551529765,
+    0.5577209987326004
+  ],
+  "metrics_test_seed_spread": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "test_macro_f1_NSVF": [
+      0.47509286816502233,
+      0.5120196393450868,
+      0.5245306413566607
+    ],
+    "mean": 0.5038810496222567,
+    "std": 0.02570410155100519
+  },
+  "baseline_always_N_test_ds2": {
+    "confusion_matrix": [
+      [
+        44218,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1836,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3219,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        388,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "per_class": {
+      "support": [
+        44218,
+        1836,
+        3219,
+        388,
+        7
+      ],
+      "predicted": [
+        49668,
+        0,
+        0,
+        0,
+        0
+      ],
+      "sensitivity": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ppv": [
+        0.8902714021100104,
+        null,
+        null,
+        null,
+        null
+      ],
+      "f1": [
+        0.9419508765950195,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "macro_f1_NSVF": 0.23548771914875488,
+    "macro_f1_5class": 0.1883901753190039,
+    "accuracy": 0.8902714021100104
+  },
+  "validation_macro_f1_NSVF": 0.7441829789006065,
+  "calibration": {
+    "temperature": 1.1335477308088422,
+    "fitted_on": "validation records [106, 118, 124, 205, 220]",
+    "val": {
+      "ece_before": 0.0028896486692945697,
+      "ece_after": 0.004749109817328123,
+      "nll_before": 0.06990978121757507,
+      "nll_after": 0.06861990690231323
+    },
+    "test": {
+      "ece_before": 0.09362728166519718,
+      "ece_after": 0.08018483610530783,
+      "nll_before": 0.5698986053466797,
+      "nll_after": 0.5343252420425415
+    }
+  },
+  "onnx": {
+    "exporter": "torchscript exporter, opset 17",
+    "onnx_checker": "passed",
+    "onnxruntime_check": "skipped: onnxruntime not installed in this image. Enable Internet and run `pip install onnxruntime`, then rerun this cell."
+  },
+  "cpu_single_beat_latency": {
+    "torch_cpu_1thread": {
+      "median_ms": 0.7334884999750102,
+      "p95_ms": 0.9039346500230748,
+      "runs": 1000
+    },
+    "cpu": "x86_64",
+    "note": "Kaggle CPU; re-measure on the CabinGuard laptop"
+  },
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "torch": "2.11.0+cu130",
+    "pandas": "2.3.3",
+    "matplotlib": "3.10.0",
+    "cuda": "13.0",
+    "cudnn": 92700,
+    "gpu": "Tesla T4"
+  },
+  "runtime_seconds": 95.1,
+  "files_sha256": {
+    "cabinguard_ecg_cnn.pt": "48a77f84d4141f70447a9baab35b80a1d39a7a769db478c0b80f5af9719371c9",
+    "cabinguard_ecg_cnn.onnx": "0674593006197cb50a332c1e6b41fd2b2151c8e19004756cf0de984e59822876",
+    "training_curves.png": "a5c2d4748ce60c011f390ec3a6981898f696522d8f3f53e8f08e5992acfb82ab",
+    "confusion_matrix_ds2.png": "2c7f2c1130583c2f74b91b3cbe55713e44f8f6dcce7501d03039b6594db0d299",
+    "reliability_ds2.png": "1c641d2f2ff47d9018a7583103d4d63bc72a39be577db74bf71bcbb77a1d7963"
+  }
+}

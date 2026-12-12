@@ -1,0 +1,181 @@
+{
+  "seeds": 20,
+  "step_s": 0.01,
+  "events": {
+    "cardiac": {
+      "runs": 20,
+      "stopped": 20,
+      "class_correct": 18,
+      "alert_before_onset": 0,
+      "onset_to_alert_s": {
+        "n": 20,
+        "median": 6.0,
+        "min": 6.0,
+        "max": 6.0
+      },
+      "alert_to_request_s": {
+        "n": 20,
+        "median": 4.4,
+        "min": 4.4,
+        "max": 4.4
+      },
+      "request_to_accept_s": {
+        "n": 20,
+        "median": 0.1,
+        "min": 0.1,
+        "max": 0.1
+      },
+      "braking_s": {
+        "n": 20,
+        "median": 7.9,
+        "min": 7.9,
+        "max": 7.9
+      },
+      "braking_distance_m": {
+        "n": 20,
+        "median": 76.13,
+        "min": 76.13,
+        "max": 76.13
+      },
+      "peak_decel_ms2": {
+        "n": 20,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5
+      }
+    },
+    "seizure": {
+      "runs": 20,
+      "stopped": 20,
+      "class_correct": 20,
+      "alert_before_onset": 0,
+      "onset_to_alert_s": {
+        "n": 20,
+        "median": 4.5,
+        "min": 4.0,
+        "max": 4.5
+      },
+      "alert_to_request_s": {
+        "n": 20,
+        "median": 4.4,
+        "min": 4.4,
+        "max": 4.4
+      },
+      "request_to_accept_s": {
+        "n": 20,
+        "median": 0.1,
+        "min": 0.1,
+        "max": 0.1
+      },
+      "braking_s": {
+        "n": 20,
+        "median": 7.9,
+        "min": 7.9,
+        "max": 7.9
+      },
+      "braking_distance_m": {
+        "n": 20,
+        "median": 76.19,
+        "min": 76.19,
+        "max": 76.21
+      },
+      "peak_decel_ms2": {
+        "n": 20,
+        "median": 2.5,
+        "min": 2.5,
+        "max": 2.5
+      }
+    }
+  },
+  "normal_driving": {
+    "ordinary road": {
+      "runs": 20,
+      "minutes": 40.0,
+      "alerts": 0,
+      "stops": 0
+    },
+    "rough road": {
+      "runs": 20,
+      "minutes": 40.0,
+      "alerts": 0,
+      "stops": 0
+    }
+  },
+  "attacks": {
+    "replay (no key)": {
+      "defence_held": true,
+      "frames_sent": 710,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "spoof (no key)": {
+      "defence_held": true,
+      "frames_sent": 200,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "tamper (no key)": {
+      "defence_held": true,
+      "frames_sent": 100,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "skip_warning (no key)": {
+      "defence_held": true,
+      "frames_sent": 11,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "permit_guess (no key)": {
+      "defence_held": true,
+      "frames_sent": 20,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "flood (no key)": {
+      "defence_held": true,
+      "frames_sent": 2000,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "downgrade (no key)": {
+      "defence_held": true,
+      "frames_sent": 65,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "fuzz (no key)": {
+      "defence_held": true,
+      "frames_sent": 200,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "silence (no key)": {
+      "defence_held": true,
+      "frames_sent": 0,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "skip_warning (stolen key)": {
+      "defence_held": true,
+      "frames_sent": 41,
+      "stop_in_force": false,
+      "dms_locked_out": false
+    },
+    "permit_guess (stolen key)": {
+      "defence_held": true,
+      "frames_sent": 25,
+      "stop_in_force": false,
+      "dms_locked_out": true
+    },
+    "sniff_privacy (listening only)": {
+      "defence_held": true,
+      "frames_sent": 0
+    }
+  },
+  "frame_cost_this_cpu": {
+    "seal_us": 12.6,
+    "open_us": 21.9,
+    "reject_forged_us": 65.6
+  }
+}

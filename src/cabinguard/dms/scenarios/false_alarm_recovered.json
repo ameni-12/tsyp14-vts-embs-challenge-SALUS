@@ -1,0 +1,22 @@
+{
+  "description": "The driver leans down to pick something up with both hands off the wheel: two families fire, the prompt appears, the driver answers it at 5 s and sits back up. No request must reach the car.",
+  "tracks": [
+    {"family": "CARDIAC", "source": "scenario-ppg", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9}
+    ]},
+    {"family": "MOTION", "source": "scenario-camera", "keyframes": [
+      {"at": 0.0, "score": 0.05, "sqi": 0.9},
+      {"at": 3.0, "score": 0.95, "sqi": 0.8, "hint": "collapse"},
+      {"at": 5.0, "score": 0.05, "sqi": 0.9}
+    ]},
+    {"family": "VEHICLE", "source": "scenario-vehicle", "keyframes": [
+      {"at": 0.0, "score": 0.0, "sqi": 1.0},
+      {"at": 3.0, "score": 0.90, "sqi": 1.0, "hint": "no_driver_input"},
+      {"at": 5.0, "score": 0.0, "sqi": 1.0}
+    ]},
+    {"family": "RESPONSIVENESS", "source": "scenario-button", "keyframes": [
+      {"at": 5.0, "score": 0.0, "sqi": 1.0, "hint": "responded"},
+      {"at": 5.5, "absent": true}
+    ]}
+  ]
+}

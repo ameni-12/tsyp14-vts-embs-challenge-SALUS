@@ -1,0 +1,104 @@
+"""The combined DMS process (`python -m cabinguard`): sensors + phone page + DMS core."""
+
+import asyncio
+import time
+import warnings
+
+from cabinguard.app import PostureSplit, build_parser, build_system, run
+from cabinguard.protocol.ids import Family, SystemState
+from cabinguard.protocol.interfaces import Evidence, Hint, HmiEvent
+
+with warnings.catch_warnings():
+    warnings.filterwarnings("ignore", message=r"Using `httpx` with `starlette.testclient`")
+    from starlette.testclient import TestClient
+
+
+class Collect:
+    def __init__(self) -> None:
+        self.items: list[Evidence] = []
+
+    def put(self, evidence: Evidence) -> None:
+        self.items.append(evidence)
+
+
+def test_head_drop_seen_by_the_webcam_also_counts_as_motion_evidence():
+    out = Collect()
+    seen = Evidence(Family.RESPONSIVENESS, "webcam", 10.0, 0.8, 0.7, Hint.COLLAPSE)
+    PostureSplit(out).put(seen)
+    assert out.items == [seen, Evidence(Family.MOTION, "webcam-posture", 10.0, 0.8, 0.7,
+                                        Hint.COLLAPSE)]
+
+
+def test_closed_eyes_are_no_motion_evidence_and_do_not_dilute_the_wheel_sensor():
+    out = Collect()
+    seen = Evidence(Family.RESPONSIVENESS, "webcam", 10.0, 0.8, 0.7, Hint.NO_RESPONSE)
+    PostureSplit(out).put(seen)
+    posture = out.items[1]
+    assert out.items[0] == seen
+    assert (posture.family, posture.score, posture.sqi) == (Family.MOTION, 0.0, 0.0)
+
+
+async def test_scripted_run_needs_neither_phone_nor_webcam(capsys):
+    code = await run(["--scenario", "normal", "--duration", "0.6", "--no-phone", "--no-webcam"])
+    assert code == 0
+    assert "normal" in capsys.readouterr().out
+
+
+def test_with_nothing_to_monitor_the_command_refuses_to_start():
+    args = build_parser().parse_args(["--no-phone", "--no-webcam"])
+    try:
+        build_system(args)
+    except SystemExit as exit_:
+        assert exit_.code == 2
+    else:
+        raise AssertionError("started with no sensors and no scenario")
+
+
+def test_phone_button_press_reaches_the_dms_and_alerts_reach_the_phone():
+    system = build_system(build_parser().parse_args(["--no-webcam", "--port", "8444"]))
+    try:
+        assert [adapter.name for adapter in system.adapters] == ["phone"]
+        origin = "https://127.0.0.1:8444"
+        with (TestClient(system.web_app, base_url=origin) as client,
+              client.websocket_connect("/ws", headers={"origin": origin}) as ws):
+            ws.send_json({"type": "hello", "token": system.token})
+            while ws.receive_json()["type"] != "paired":
+                pass
+            asyncio.run(system.hmi.publish(HmiEvent(SystemState.ALERT, challenge_id=3)))
+            while (message := ws.receive_json()).get("challenge_id") != 3:
+                assert message["type"] == "hb"
+            ws.send_json({"type": "response", "challenge_id": 3})
+            deadline = time.monotonic() + 2.0
+            while time.monotonic() < deadline and system.dms.store.decide().response_t is None:
+                time.sleep(0.01)
+        assert system.dms.store.decide().response_t is not None
+    finally:
+        system.close()
+
+
+def test_the_pulse_sensor_board_is_an_adapter_only_when_its_port_is_given():
+    from cabinguard.boards.link import SENSOR_KEY_NAME
+    from cabinguard.protocol.keys import state_dir
+
+    assert build_parser().parse_args([]).sensor_serial is None
+    args = build_parser().parse_args(
+        ["--no-phone", "--no-webcam", "--sensor-serial", "/dev/ttyUSB-not-plugged-in"])
+    system = build_system(args)  # enough to monitor; opens no port, so a missing board is fine
+    try:
+        assert [adapter.name for adapter in system.adapters] == ["pulse_board"]
+        key_file = state_dir() / SENSOR_KEY_NAME
+        assert key_file.stat().st_size == 32 and key_file.stat().st_mode & 0o777 == 0o600
+    finally:
+        system.close()
+
+
+def test_a_nonsense_full_scale_is_refused_before_anything_opens():
+    args = build_parser().parse_args(
+        ["--no-phone", "--no-webcam", "--sensor-serial", "/dev/ttyUSB0",
+         "--sensor-full-scale", "0"])
+    try:
+        build_system(args)
+    except SystemExit as exit_:
+        assert "full-scale" in str(exit_.code)
+    else:
+        raise AssertionError("started with a full scale of zero")
