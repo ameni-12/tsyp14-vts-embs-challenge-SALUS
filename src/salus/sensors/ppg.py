@@ -20,6 +20,8 @@ from scipy.signal import butter, find_peaks, sosfiltfilt
 
 from salus.protocol.ids import Family
 from salus.protocol.interfaces import Evidence, Hint, SampleBatch
+from salus.sensors import ppg_features
+from salus.sensors.ppg_models import Assessment, PulseModels, default_models
 from salus.sensors.window import SampleWindow
 
 SOURCE = "phone_ppg"
@@ -62,6 +64,9 @@ PULSE_LOSS_HOLD_S = 4.0  # score ramps 0 -> 1 over this. UNVALIDATED
 # of a middle-aged adult; lower limit just above the measurable band. UNVALIDATED.
 HR_LOW_BPM = 40.0
 HR_HIGH_BPM = 175.0
+# Trained quality model (models/ppg, see ppg_models.py). A window that shows a pulse but that the
+# model judges poor keeps only this share of its trust. UNVALIDATED on in-car recordings.
+POOR_WINDOW_TRUST = 0.5
 RATE_HOLD_S = 8.0  # rate must stay outside the band this long ("several seconds")
 
 
@@ -150,9 +155,12 @@ def analyse_window(red: np.ndarray, fs: float) -> PpgFeatures:
 class PpgProcessor:
     """Streaming fingertip pulse analysis: push `ppg` batches, evaluate about twice a second."""
 
-    def __init__(self, source: str = SOURCE) -> None:
+    def __init__(self, source: str = SOURCE, models: PulseModels | None = None) -> None:
         self.source = source
         self._win = SampleWindow("ppg", ("red",), WINDOW_S)
+        self._models = models if models is not None else default_models()
+        self._long = SampleWindow("ppg", ("red",), ppg_features.WINDOW_S)  # the models' window
+        self.last_assessment: Assessment | None = None
         self._baseline_ac: float | None = None
         self._baseline_dc: float | None = None
         self._loss_since: float | None = None
@@ -161,6 +169,7 @@ class PpgProcessor:
 
     def push(self, batch: SampleBatch) -> None:
         restarts = self._win.restarts
+        self._long.push(batch)
         if self._win.push(batch) and self._win.restarts != restarts:
             if self._win.last_gap_s > BASELINE_RESET_GAP_S:
                 self._forget_baseline()
@@ -172,6 +181,7 @@ class PpgProcessor:
     def _no_signal(self, now: float) -> Evidence:
         self._loss_since = self._rate_since = None
         self.last_hr_bpm = None
+        self.last_assessment = None
         return Evidence(Family.CARDIAC, self.source, now, 0.0, 0.0)
 
     def evaluate(self, now: float) -> Evidence:
@@ -188,6 +198,9 @@ class PpgProcessor:
         self.last_hr_bpm = f.hr_bpm
         if pulse:
             sqi = trust * f.periodicity_q
+            self.last_assessment = self._assess()
+            if self.last_assessment is not None and not self.last_assessment.good:
+                sqi *= POOR_WINDOW_TRUST  # only ever lowers trust, and never on the loss path
             self._loss_since = None
             if sqi >= BASELINE_MIN_SQI:
                 self._learn_baseline(f)
@@ -205,6 +218,11 @@ class PpgProcessor:
         return Evidence(
             Family.CARDIAC, self.source, now, 0.0, UNCLEAR_SQI_SCALE * trust * f.periodicity_q
         )
+
+    def _assess(self) -> Assessment | None:
+        if not self._models.available or self._long.duration_s < 0.8 * ppg_features.WINDOW_S:
+            return None
+        return self._models.assess(self._long.data["red"], self._long.fs)
 
     def _learn_baseline(self, f: PpgFeatures) -> None:
         if self._baseline_ac is None or self._baseline_dc is None:
