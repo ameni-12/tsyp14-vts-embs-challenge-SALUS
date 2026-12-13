@@ -107,7 +107,7 @@ class FaceObservation:
     brightness: float  # mean grey level 0..255 of the frame
     ear: float | None = None  # from landmarks
     pitch_deg: float | None = None  # from landmarks
-    eyes_closed: bool | None = None  # landmark-free proxy (no eyes detected in a face)
+    eyes_closed: bool | None = None  # landmark-free: eye model, else cascade proxy
     face_cy: float | None = None  # landmark-free: face centre y in face heights
 
 

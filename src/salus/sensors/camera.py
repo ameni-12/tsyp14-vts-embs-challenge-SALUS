@@ -4,8 +4,9 @@ Privacy: frames stay in memory, inside this module, for the time of one analysis
 never written to disk, logged, encoded or sent anywhere; only FaceObservation features leave.
 
 Two analysers:
-  HaarAnalyser        OpenCV's bundled Haar cascades (no download). Face presence, a crude
-                      eye-state proxy (no eyes found inside a face) and the face position.
+  HaarAnalyser        OpenCV's bundled Haar cascades (no download). Face presence, the face
+                      position and eye state: the trained eye model (models/eye, see
+                      eye_model.py) when present, else a crude proxy (no eyes found in a face).
   LandmarkerAnalyser  MediaPipe Face Landmarker (Tasks API, VIDEO mode). Needs the model file
                       `face_landmarker.task`, which is not bundled and not downloaded here.
 """
@@ -19,6 +20,7 @@ import cv2
 import numpy as np
 
 from salus.protocol.interfaces import Evidence
+from salus.sensors.eye_model import EyeModel
 from salus.sensors.face import FaceObservation, FaceTracker, ear_from_mesh, head_pitch_deg
 
 log = logging.getLogger(__name__)
@@ -86,10 +88,11 @@ class EyeProxy:
 class HaarAnalyser:
     """Fallback analyser using cascades shipped with OpenCV."""
 
-    def __init__(self) -> None:
+    def __init__(self, eye_model: EyeModel | None = None, use_eye_model: bool = True) -> None:
         self._face = _load_cascade(FACE_CASCADE)
         self._eyes = _load_cascade(EYE_CASCADE)
         self._proxy = EyeProxy()
+        self._eye_model = eye_model or (EyeModel.load() if use_eye_model else None)
 
     def __call__(self, frame: np.ndarray, t: float) -> FaceObservation:
         grey = _grey(frame)
@@ -102,15 +105,23 @@ class HaarAnalyser:
         if len(faces) == 0:
             return FaceObservation(face=False, brightness=brightness)
         x, y, w, h = (int(v / scale) for v in max(faces, key=lambda f: f[2] * f[3]))
-        roi = cv2.equalizeHist(grey[y : y + int(EYE_REGION * h), x : x + w])
-        side = max(8, w // 8)
-        eyes = self._eyes.detectMultiScale(roi, 1.1, 3, minSize=(side, side))
         return FaceObservation(
             face=True,
             brightness=brightness,
-            eyes_closed=self._proxy.update(len(eyes) > 0),
+            eyes_closed=self._eyes_closed(grey, (x, y, w, h)),
             face_cy=(y + h / 2.0) / h,
         )
+
+    def _eyes_closed(self, grey: np.ndarray, face: tuple[int, int, int, int]) -> bool | None:
+        if self._eye_model is not None:
+            closed = self._eye_model.eyes_closed(grey, face)
+            if closed is not None:
+                return closed
+        x, y, w, h = face
+        roi = cv2.equalizeHist(grey[y : y + int(EYE_REGION * h), x : x + w])
+        side = max(8, w // 8)
+        eyes = self._eyes.detectMultiScale(roi, 1.1, 3, minSize=(side, side))
+        return self._proxy.update(len(eyes) > 0)
 
     def close(self) -> None:
         pass

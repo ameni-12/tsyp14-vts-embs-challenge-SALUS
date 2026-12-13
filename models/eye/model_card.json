@@ -1,0 +1,176 @@
+{
+ "created": "2026-12-12 23:14 UTC",
+ "seed": 42,
+ "runtime_s": 2308,
+ "data": {
+  "url": "http://mrl.cs.vsb.cz/data/eyedataset/mrlEyes_2018_01.zip",
+  "source": "attached"
+ },
+ "input": {
+  "shape": [
+   1,
+   1,
+   32,
+   32
+  ],
+  "preprocessing": "eye_crop.prepare: grey, resize, standardise",
+  "output": "logit of eye open"
+ },
+ "eye_crop_sha256": "6a5c76d99485a124756fb56f690050c2393d5b00312b43c7190b9c8376693c23",
+ "threshold_open": 0.7414405345916748,
+ "onnx_sha256": "d9e718649e50e42223e08e09e4aa1123d44a73c4f2de43db9b2b71f092992845",
+ "split_people": {
+  "train": [
+   1,
+   2,
+   3,
+   4,
+   7,
+   9,
+   10,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   20,
+   21,
+   22,
+   25,
+   29,
+   30,
+   31,
+   32,
+   34,
+   35,
+   36
+  ],
+  "val": [
+   8,
+   11,
+   23,
+   26,
+   33
+  ],
+  "test": [
+   5,
+   6,
+   19,
+   24,
+   27,
+   28,
+   37
+  ]
+ },
+ "validation_auc_per_epoch": [
+  0.9931636846865992,
+  0.9929941688599001,
+  0.996594017513173,
+  0.997709535524932,
+  0.9972070330592473,
+  0.9983560115028961,
+  0.9988431034388809,
+  0.9982727435578878,
+  0.9989699636004991,
+  0.9989759234738638,
+  0.9991293476424784,
+  0.9991441621848419
+ ],
+ "test": {
+  "people": 7,
+  "images": 20333,
+  "auc": 0.9962962410297341,
+  "balanced_accuracy": 0.9696881313731567,
+  "closed_detected": 0.9616648411829135,
+  "open_detected": 0.9777114215633999,
+  "auc_ci95_people": [
+   0.9860141436039865,
+   0.9997070477829253
+  ]
+ },
+ "test_by_condition": {
+  "glasses": {
+   "no": {
+    "images": 13506,
+    "auc": 0.9991998098191499,
+    "balanced_accuracy": 0.9868833915836378,
+    "closed_detected": 0.979237728014237,
+    "open_detected": 0.9945290551530386
+   },
+   "yes": {
+    "images": 6827,
+    "auc": 0.9833602444868155,
+    "balanced_accuracy": 0.9338697524385755,
+    "closed_detected": 0.9335390458105863,
+    "open_detected": 0.9342004590665647
+   }
+  },
+  "reflections": {
+   "none": {
+    "images": 17845,
+    "auc": 0.9982712482703234,
+    "balanced_accuracy": 0.9789229734471868,
+    "closed_detected": 0.9683734939759037,
+    "open_detected": 0.98947245291847
+   },
+   "small": {
+    "images": 1102,
+    "auc": 0.9685935211363559,
+    "balanced_accuracy": 0.9064448002180059,
+    "closed_detected": 0.941921858500528,
+    "open_detected": 0.8709677419354839
+   },
+   "big": {
+    "images": 1386,
+    "auc": 0.9489193475447484,
+    "balanced_accuracy": 0.8766591156801411,
+    "closed_detected": 0.9004207573632539,
+    "open_detected": 0.8528974739970282
+   }
+  },
+  "lighting": {
+   "bad": {
+    "images": 16978,
+    "auc": 0.9967108643253214,
+    "balanced_accuracy": 0.9721807777468217,
+    "closed_detected": 0.9682977257064094,
+    "open_detected": 0.976063829787234
+   },
+   "good": {
+    "images": 3355,
+    "auc": 0.9954099547511313,
+    "balanced_accuracy": 0.9630226244343891,
+    "closed_detected": 0.936,
+    "open_detected": 0.9900452488687783
+   }
+  },
+  "sensor": {
+   "RealSense": {
+    "images": 20333,
+    "auc": 0.9962962410297341,
+    "balanced_accuracy": 0.9696881313731567,
+    "closed_detected": 0.9616648411829135,
+    "open_detected": 0.9777114215633999
+   }
+  }
+ },
+ "opencv_check": {
+  "max_logit_diff": 1.1444091796875e-05,
+  "cpu_ms_per_eye": 0.24666484999897875,
+  "opencv": "4.14.0"
+ },
+ "versions": {
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "numpy": "2.1.3",
+  "sklearn": "1.6.1"
+ },
+ "limitations": [
+  "Infrared eye crops from a lab setup, not a colour webcam in a car.",
+  "37 people, 4 women: check on the team's own recordings before claiming numbers.",
+  "One frame at a time: SALUS still needs eyes closed for several seconds before it counts.",
+  "Not a medical device; the eye state alone can never request a stop."
+ ]
+}
