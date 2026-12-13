@@ -63,7 +63,13 @@ DATA_CELL = '''URL = "http://mrl.cs.vsb.cz/data/eyedataset/mrlEyes_2018_01.zip"
 NAME = re.compile(r"^s(\\d{4})_(\\d+)_(\\d)_(\\d)_(\\d)_(\\d)_(\\d)_(\\d{2})\\.png$")
 
 def find_images(root):
-    return [p for p in root.rglob("*.png") if NAME.match(p.name)] if root.exists() else []
+    """One path per file name: some Kaggle copies hold the dataset twice."""
+    found = {}
+    if root.exists():
+        for p in root.rglob("s*_*.png"):
+            if NAME.match(p.name):
+                found.setdefault(p.name, p)
+    return [found[k] for k in sorted(found)]
 
 ARCHIVE = {"url": URL, "source": "attached"}
 files = find_images(Path("/kaggle/input"))
@@ -88,11 +94,19 @@ subject, open_, glasses, reflect, light, sensor = meta[:, 0], meta[:, 4], meta[:
 print(len(files), "images,", len(np.unique(subject)), "people,", f"{open_.mean():.1%} open")'''
 
 LOAD_CELL = '''# Keep a slightly larger copy (40 px) so training can zoom in and out around the 32 px input.
+# Read with 16 threads (Kaggle's input disk is slow one file at a time); progress every 10,000.
+from concurrent.futures import ThreadPoolExecutor
 BIG = 40
-imgs = np.zeros((len(files), BIG, BIG), np.uint8)
-for i, p in enumerate(files):
+def load_one(p):
     g = cv2.imread(str(p), cv2.IMREAD_GRAYSCALE)
-    imgs[i] = cv2.resize(g, (BIG, BIG), interpolation=cv2.INTER_AREA)
+    return np.zeros((BIG, BIG), np.uint8) if g is None else cv2.resize(g, (BIG, BIG), interpolation=cv2.INTER_AREA)
+imgs = np.zeros((len(files), BIG, BIG), np.uint8)
+t_load = time.time()
+with ThreadPoolExecutor(16) as ex:
+    for i, im in enumerate(ex.map(load_one, files, chunksize=256)):
+        imgs[i] = im
+        if (i + 1) % 10000 == 0:
+            print(f"{i + 1}/{len(files)} images, {time.time() - t_load:.0f} s", flush=True)
 
 people = np.unique(subject); rng.shuffle(people)
 test_p, val_p, train_p = people[:7], people[7:12], people[12:]
