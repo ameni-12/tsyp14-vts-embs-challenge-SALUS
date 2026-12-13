@@ -106,6 +106,12 @@ void setup()
     pinMode(PIN_BOOT, INPUT_PULLUP);
     pinMode(PIN_STATUS_LED, OUTPUT);
     pinMode(PIN_BRAKE_LED, OUTPUT);
+    // Power-up lamp check (added for the prototype): status LED 1 s, then brake LED 1 s, so a
+    // wrongly wired LED is seen at once. The laptop retries its HELLO, so the delay is harmless.
+    set_leds(NULL, true, false);
+    delay(1000);
+    set_leds(NULL, false, true);
+    delay(1000);
     set_leds(NULL, true, false);
     Serial.setRxBufferSize(1024);
     Serial.begin(115200);
