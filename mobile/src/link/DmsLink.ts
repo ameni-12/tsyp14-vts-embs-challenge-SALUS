@@ -16,8 +16,11 @@ import {
   pingFrame,
   responseFrame,
   type StateMessage,
+  voiceResponseFrame,
 } from '../protocol/messages';
 import type { Pairing } from '../protocol/pairing';
+
+const VOICE_TRIES = 2; // the laptop examines at most two spoken answers per challenge
 
 export const PING_MS = 500; // the laptop drops a phone that is silent for 5 s
 export const LOST_MS = 1000; // the laptop heartbeats every 250 ms; 1 s of silence is a lost link
@@ -56,6 +59,7 @@ export interface DmsReport {
   challengeId: number | null;
   firstAid: FirstAidKind | null;
   lostSensor: string | null;
+  code: number | null; // the digit to say for this challenge, if the laptop drew one
   since: number; // clock value when this state was received
   timed: boolean; // true only if the state was seen to begin (not replayed, not after a gap)
 }
@@ -100,6 +104,7 @@ export class DmsLink {
   private pairTimer: Timer | null = null;
   private pingTimer: Timer | null = null;
   private watchdogTimer: Timer | null = null;
+  private voiceTries: { challengeId: number | null; count: number } = { challengeId: null, count: 0 };
 
   constructor(options: DmsLinkOptions) {
     this.createSocket = options.createSocket;
@@ -130,6 +135,17 @@ export class DmsLink {
     this.open();
   }
 
+  /**
+   * Where the spoken assistant listens: the laptop's next port, with the same pairing token
+   * (salus/assistant). Null when not paired. The token stays in memory, as everywhere else.
+   */
+  assistantEndpoint(): { url: string; token: string } | null {
+    const pairing = this.pairing;
+    if (pairing === null) return null;
+    const host = pairing.host.includes(':') ? `[${pairing.host}]` : pairing.host;
+    return { url: `https://${host}:${pairing.port + 1}`, token: pairing.token };
+  }
+
   /** Close the link and forget the token and everything received. */
   unpair(): void {
     this.teardown();
@@ -148,6 +164,24 @@ export class DmsLink {
     if (answeredChallengeId === dms.challengeId) return false;
     if (!this.send(responseFrame(dms.challengeId))) return false;
     this.update({ answeredChallengeId: dms.challengeId });
+    return true;
+  }
+
+  /**
+   * The driver said a digit for the current challenge. Sent at most twice per challenge (the
+   * laptop examines no more); whether it was the right digit only the laptop knows, and the
+   * answer shows as the state going back to MONITORING. Returns whether it was sent.
+   */
+  respondByVoice(digit: number): boolean {
+    const { status, dms, answeredChallengeId } = this.snapshot;
+    if (status !== 'live' || dms === null || dms.challengeId === null || dms.code === null) return false;
+    if (dms.state !== 'ALERT' && dms.state !== 'VERIFICATION') return false;
+    if (answeredChallengeId === dms.challengeId) return false;
+    if (!Number.isInteger(digit) || digit < 2 || digit > 9) return false;
+    if (this.voiceTries.challengeId !== dms.challengeId) this.voiceTries = { challengeId: dms.challengeId, count: 0 };
+    if (this.voiceTries.count >= VOICE_TRIES) return false;
+    if (!this.send(voiceResponseFrame(dms.challengeId, digit))) return false;
+    this.voiceTries.count += 1;
     return true;
   }
 
@@ -229,6 +263,7 @@ export class DmsLink {
         challengeId: message.challengeId,
         firstAid: message.firstAid,
         lostSensor: message.lostSensor,
+        code: message.code,
         since: same ? previous.since : now,
         timed: same ? previous.timed : !first && !afterGap,
       },

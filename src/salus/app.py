@@ -10,6 +10,9 @@
                                              a run with no hardware at all)
     python -m salus --sensor-serial /dev/ttyUSB1
                                              also the pulse sensor board (firmware/sensor)
+    python -m salus --assistant         also the spoken assistant (normal driving only) on
+                                             the next port; needs TAPRA_API_KEY and
+                                             GEMINI_API_KEY in the shell (see salus.assistant)
 
 The vehicle side and the mock emergency centre are separate processes:
 `python -m salus.vehicle` and `python -m salus.vehicle.psap`.
@@ -115,6 +118,7 @@ class System:
     web_app: FastAPI | None = None
     token: str | None = None
     addresses: list[str] = field(default_factory=list)
+    assistant_app: FastAPI | None = None
 
     def close(self) -> None:
         self.bus.shutdown()
@@ -135,6 +139,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--sensor-full-scale", type=float, default=pulse_board.FULL_SCALE,
                         metavar="COUNTS", help="sensor counts treated as full brightness "
                                                "(default: %(default).0f)")
+    parser.add_argument("--assistant", action="store_true",
+                        help="serve the spoken assistant on --port + 1 (normal driving only)")
     return parser
 
 
@@ -150,8 +156,12 @@ def build_system(args: argparse.Namespace) -> System:
     store = EvidenceStore(clock)
     adapters: list = []
     sinks: list[HmiSink] = [ConsoleHmi()]
-    web_app = token = None
+    web_app = token = assistant_app = None
     addresses: list[str] = []
+    if args.assistant and args.no_phone:
+        raise SystemExit("--assistant needs the phone: drop --no-phone")
+    if args.assistant and not 0 < args.port + 1 < 65536:
+        raise SystemExit("--assistant uses --port + 1, which must be 1..65535")
     if args.scenario:
         scenario = load_scenario(args.scenario)
         adapters.append(ScriptedAdapter(scenario))
@@ -163,6 +173,10 @@ def build_system(args: argparse.Namespace) -> System:
                              allowed_origins=origins_for(addresses, args.port))
         adapters.append(phone)
         sinks.append(phone_hmi)
+        if args.assistant:
+            from salus.assistant.wiring import build_assistant  # only when asked for
+            gate, assistant_app = build_assistant(token, clock)
+            sinks.append(gate)
     if not args.no_webcam:
         factory = {}
         if args.face_model is not None:
@@ -186,7 +200,7 @@ def build_system(args: argparse.Namespace) -> System:
     except BaseException:
         bus.shutdown()
         raise
-    return System(dms, hmi, bus, adapters, web_app, token, addresses)
+    return System(dms, hmi, bus, adapters, web_app, token, addresses, assistant_app)
 
 
 async def run(argv: Sequence[str] | None = None) -> int:
@@ -194,6 +208,7 @@ async def run(argv: Sequence[str] | None = None) -> int:
     system = build_system(args)
     tasks = [asyncio.create_task(system.dms.run(), name="dms")]
     server = None
+    servers: list = []
     try:
         if system.web_app is not None:
             cert, key = ensure_certificate(system.addresses)
@@ -202,6 +217,12 @@ async def run(argv: Sequence[str] | None = None) -> int:
             print_pairing(pairing_url(host, args.port, system.token), sys.stdout)
             print(ACCEPT_CERT_HELP, flush=True)
             tasks.append(asyncio.create_task(server.serve(), name="phone-page"))
+        if system.assistant_app is not None:
+            assistant_server = make_server(system.assistant_app, args.host, args.port + 1,
+                                           cert, key)
+            servers.append(assistant_server)
+            print(f"spoken assistant on port {args.port + 1} (normal driving only)", flush=True)
+            tasks.append(asyncio.create_task(assistant_server.serve(), name="assistant"))
         done, _ = await asyncio.wait(tasks, timeout=args.duration,
                                      return_when=asyncio.FIRST_COMPLETED)
         failed = [task for task in done if not task.cancelled() and task.exception()]
@@ -211,6 +232,8 @@ async def run(argv: Sequence[str] | None = None) -> int:
     finally:
         if server is not None:
             server.should_exit = True
+        for extra in servers:
+            extra.should_exit = True
         tasks[0].cancel()
         # Wait for both: the page server needs a moment to close its connections cleanly.
         await asyncio.gather(*tasks, return_exceptions=True)

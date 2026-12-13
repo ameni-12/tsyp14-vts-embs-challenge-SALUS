@@ -1,0 +1,574 @@
+{
+ "clips": {
+  "tn/L01": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "448cb385ddffeae4e25994487e68cdafb7e0397756af26a3f0c497746c34ae20",
+   "sha256": "ec0fd42f5b020d06d4ec4c8447f5c6dfdaa4626f81995b3d0cd247e871c3930a",
+   "durationS": 1.008,
+   "text": "SALUS yekhdem. Les capteurs labes.",
+   "arabic": null
+  },
+  "tn/L02": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "0b20ab39c4f1da37618fe59969c16cc3b6d69ce92d2b276521294756783f4860",
+   "sha256": "d19bbc9e3232e92d4f5116fa29eade1faf329a53045f4578de71a7fd08dbb0e0",
+   "durationS": 2.425,
+   "text": "SALUS yekhdem, yahki barka, ma yesma3ch.",
+   "arabic": "SALUS يخدم، يحكي بركا، ما يسمعش."
+  },
+  "tn/L03": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "94ae196f8dd093c3a56d5e6b338e2a864c374359c1fd0e23ca2cfbbac2a2e837",
+   "sha256": "198acd4f5c3de4fc605032b0437e264378d1dd7179899f1092d0d0b3887d9315",
+   "durationS": 7.813,
+   "text": "Wa9t tsou9, el telifoun yestanna kelmet SALUS. Kol chay yet3adda fi telifounek. Ma yetsajjel chay w ma yetb3ath chay.",
+   "arabic": "وقت تسوق، التليفون يستنى كلمة SALUS. كل شيء يتعدى في تليفونك. ما يتسجل شيء وما يتبعث شي."
+  },
+  "tn/L04": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "a06a6d7a1bb53421a0d01623b5dc2114da8765998f8c9e299a65823fc3d3e950",
+   "sha256": "c9a79e724ce15e10dee2ca177213c3567b1be322d9d17f6695500fa7180ac2a8",
+   "durationS": 1.607,
+   "text": "Capteur el 9alb ma3adech yekhdem.",
+   "arabic": "Capteur القلب ما عادش يخدم."
+  },
+  "tn/L05": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "7deda97afd953386412e1fcbe2a541b26c747ed0eab1792cafd16368bc498490",
+   "sha256": "cc821477913b751c8c144703904925c03dd54f6a5c4edfc8eae97d3586f80b51",
+   "durationS": 1.028,
+   "text": "El caméra ma3adech tekhdem.",
+   "arabic": "الكاميرا ماعادش تخدم."
+  },
+  "tn/L06": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "9ded1d69d1a5cd415aa24b336e44932382a9124264bcf9d497b0288f32c0651f",
+   "sha256": "6eb3e759eeda1021dc8cf8d93024b91ef2e776c6dabb6dfc55c10330c0ad9ad1",
+   "durationS": 2.674,
+   "text": "Famma capteur ma3adech yekhdem. El mora9ba na9sa.",
+   "arabic": "فما capteur ما عادش يخدم. المرقبة ناقصة."
+  },
+  "tn/L07": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "e7d6bc0b8c0340daa19cd7689ae69a916ce8ea2475e0e8094d30d2f7bc0b4504",
+   "sha256": "6958acd6fbe1220ab02fda9771e14e93b85b960661a97f26541dff8fdb30563a",
+   "durationS": 1.128,
+   "text": "Les capteurs rj3ou.",
+   "arabic": null
+  },
+  "tn/L08": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "909759d1875f6e44bb00543f17b0a369dab46345533a53079eeea3d8507e985a",
+   "sha256": "c845530f54bd8083568a6fc7951fbf60a3dca86c44c91f6808ea92c212b89c5b",
+   "durationS": 1.92,
+   "text": "El connexion m3a el karhba t9at3et.",
+   "arabic": "ال connexion مع ال كرهبة تقاطعت."
+  },
+  "tn/L09": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "d4b311ea9b7bcaf7aeff02f4ecf31c64e3e88c84979e42c2e1fae7c993b42b35",
+   "sha256": "59bf811a9648f8b57903789a2c1db519bb27e29328f38266f1bb77a9b6852ee3",
+   "durationS": 0.902,
+   "text": "El connexion rj3et.",
+   "arabic": "ال connexion رجعت."
+  },
+  "tn/L10T": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "d943317113d212fc01c7bdf69dc89cff35d5f1d6007c4de7151a6855bb113aaa",
+   "sha256": "3541830d93b2b1b5b82aca6ed4f5f0f4e72cde715be2575e32bc59d96e9fb2f5",
+   "durationS": 1.866,
+   "text": "Labes? Enzel 3al bouton.",
+   "arabic": "لاباس؟ انزل عال bouton.",
+   "tooLong": true
+  },
+  "tn/L10_2": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "8d95e97b5f5ff8ae621dc0ba927ac5b8aecf28d871b12528335da9b6ab65d3a9",
+   "sha256": "e647787ba606e9b76717da7ad5464e980b33f701ef2c512ed077a40417e48a9d",
+   "durationS": 1.786,
+   "text": "Labes? 9oul thnin.",
+   "arabic": "لاباس؟ قول ثنين.",
+   "tooLong": true
+  },
+  "tn/L10_3": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "63eb229342d6414ed946904d6ad44d39eacda592bc72c9f7acb163fffb74db8f",
+   "sha256": "d72f2f222bfdbb429848cb0167d251adf88b188c80df1d17658f2f3b649d5c6b",
+   "durationS": 1.677,
+   "text": "Labes? 9oul tletha.",
+   "arabic": "لاباس؟ قل تلاثة.",
+   "tooLong": true
+  },
+  "tn/L10_4": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "cb199018a50c7c46fb28cca69be753493d76dfac392f2c6203e8bf3959c82949",
+   "sha256": "013d06e06ce29d0a8ad5d49464294f7a7bfc4b99eb73fb6457e6c85b098218ca",
+   "durationS": 1.846,
+   "text": "Labes? 9oul arb3a.",
+   "arabic": "لاباس؟ قول أربعة.",
+   "tooLong": true
+  },
+  "tn/L10_5": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "899bf91882f22c62e6aaefec594fa8fc9624e5b42f467e8018e1dd6f023fbbe1",
+   "sha256": "d9097c7f4eee68c8845093c7a799266ac10c026f520f8b39081885396ba6de53",
+   "durationS": 1.557,
+   "text": "Labes? 9oul khamsa.",
+   "arabic": "لاباس؟ قول خمسة.",
+   "tooLong": true
+  },
+  "tn/L10_6": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "69f73033150fa1a88c1c276166d53dc982aa8d100410edc48b24635fb4eb1891",
+   "sha256": "22887863b58cc85d9e7c949d6c8347c8e54b249a7c558004c8578e39b8125d25",
+   "durationS": 1.916,
+   "text": "Labes? 9oul setta.",
+   "arabic": "لاباس؟ قل ستّة.",
+   "tooLong": true
+  },
+  "tn/L10_7": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "bf62638937c8768f751bda6377f6edaa6404a868ff8d88dbb173c8db25299404",
+   "sha256": "c696665311de2033ecb2a6b15ba91cebc4729a58493b17914cdcdadc18db4f82",
+   "durationS": 1.607,
+   "text": "Labes? 9oul sab3a.",
+   "arabic": "لاباس؟ قول سبعة.",
+   "tooLong": true
+  },
+  "tn/L10_8": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "044f71efdbb6fbc5947605af858e8a508537f32a5e161f63f9738d9cd1b9e5d1",
+   "sha256": "747d5be8af4bb2da1f27210b11a4ca09d18e3c9053bb381ab6f425e64653344c",
+   "durationS": 1.637,
+   "text": "Labes? 9oul thmanya.",
+   "arabic": "لاباس؟ قول ثمنية.",
+   "tooLong": true
+  },
+  "tn/L10_9": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "b78deb684acd6cf0f65ff4bfac1fd63bddbbbf1163ce13d30ebb85e658c0bd73",
+   "sha256": "a2afe71fd643c6182476b76b83710c5f46ea5d6f2ba0d8107ff1f821652763ab",
+   "durationS": 1.647,
+   "text": "Labes? 9oul tes3a.",
+   "arabic": "لاباس؟ قل تسعة.",
+   "tooLong": true
+  },
+  "tn/L11T": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "a6b328fe8aa5fdef9b63058dc19efffc758419511b9797b4347463b2a3601529",
+   "sha256": "7f6bb18105b479c93a52d5487de254877eee28b40d94e7468cbbb6dca581dc84",
+   "durationS": 2.006,
+   "text": "Enzel tawa, wala el karhba bech ta9ef.",
+   "arabic": "انزل توا، ولا ال كرهبة باش تاقف.",
+   "tooLong": true
+  },
+  "tn/L11_2": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "31d9ffd60607a34201fb933229fcd72edd494ebcf41b70ce98d724f2dae8db22",
+   "sha256": "5a2293b0243dcff0f7ee6316111aadb84be066aed0d271c57617f6c0c1a394cb",
+   "durationS": 1.397,
+   "text": "Thnin. Tawa.",
+   "arabic": "ثنين. توا.",
+   "tooLong": true
+  },
+  "tn/L11_3": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "ab47451bd2c96d438dfe334fc3455c65dc1c4e49fec9c27faabbb76bc8210fe0",
+   "sha256": "183cf8f66a8c43cae8a9e38a6538ad2522a6156e82831b5eb0806db85f57e4d7",
+   "durationS": 1.697,
+   "text": "Tletha. Tawa.",
+   "arabic": "ثلاثة. توا.",
+   "tooLong": true
+  },
+  "tn/L11_4": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "687da22d3ed7a8da0397158bf436c21332e90ddffadb5a47e39762445509d5d2",
+   "sha256": "5f4281f7e0d40ef32f0009c2165520c3efa79b3c60a90e74ac299e5797f9585a",
+   "durationS": 1.426,
+   "text": "Arb3a. Tawa.",
+   "arabic": "أربعة. توا.",
+   "tooLong": true
+  },
+  "tn/L11_5": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "a2814fab4449509fc5171403a2e730658dc92000da444f0590b837057ac6fc62",
+   "sha256": "4dc0ba9899941a41a9565dc684c79cfc0df81a484e1ab9baa30b0780710d7446",
+   "durationS": 1.307,
+   "text": "Khamsa. Tawa.",
+   "arabic": "خمسة. توا.",
+   "tooLong": true
+  },
+  "tn/L11_6": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "67ebdf316b0eb2e10d2a47da4285939d3bfb4841b70438dd6159fc824e5a1268",
+   "sha256": "0a28ceb23528703ca932d06edb6ad3431924f7abf3f0accb5a1c2170137c20ef",
+   "durationS": 1.477,
+   "text": "Setta. Tawa.",
+   "arabic": "ستة. توا.",
+   "tooLong": true
+  },
+  "tn/L11_7": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "1bb7c892ad1c35fe3133f49de561599c9041a8f470caa3865c44d7fcd11a18b9",
+   "sha256": "5c8af80dd53c0a8d38a6831676fb33f27625e8c713df40b7a7b31af57b96da52",
+   "durationS": 1.238,
+   "text": "Sab3a. Tawa.",
+   "arabic": "سبع. توا.",
+   "tooLong": true
+  },
+  "tn/L11_8": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "99836b0126720f4d351755859f09fb93589b4239dd9eb0659d8e9e75f67420d2",
+   "sha256": "057bd5493732c5e70f4c3a48a65c28b621f84f8b2c2cc77459e14d203f66a96a",
+   "durationS": 1.497,
+   "text": "Thmanya. Tawa.",
+   "arabic": "ثمانية. توا.",
+   "tooLong": true
+  },
+  "tn/L11_9": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "73919b5d68c3caeb3d431285419ba81484aad54d4595f3cee540132dc1c63400",
+   "sha256": "5a189d82334d2eae67863c9c010eeb1dc61894f7e919a64de7d4a6ed426a3386",
+   "durationS": 1.337,
+   "text": "Tes3a. Tawa.",
+   "arabic": "تسعة. توا.",
+   "tooLong": true
+  },
+  "tn/L12": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "c33a7e6b912b97ea532be4e80a039b24c6e9bfa813bd656abda894e6353de975",
+   "sha256": "d3ec280d33c5e779b4e5b64915926eae3c28479d79106eac53a68d0525f7c5d6",
+   "durationS": 1.87,
+   "text": "Behi. Nkammel nra9eb.",
+   "arabic": "باهي. نكمل نرقب."
+  },
+  "tn/L13": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "9c2ddf911e858d891037c3439562c19bcfc447ff1519c31b193a54778d0a208f",
+   "sha256": "1f0534153473dd30e80599afa911d5d0bc756ce307ef49fc7878406bd31b1820",
+   "durationS": 1.947,
+   "text": "Enzel 3al écran wala 7arrek el volant.",
+   "arabic": "انزل عال écran ولا حرك ال volant."
+  },
+  "tn/L14": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "2403365e427063aecdb6a50f7c81e3d32e9095a6a02e721535cc938fc99ab73a",
+   "sha256": "4acaf1582d0d4673836b04d462354f02fc593cae7548582adb82cfec74030b71",
+   "durationS": 5.937,
+   "text": "El karhba bech ta9ef wa7adha. Ya chauffeur, ken enti labes, enzel 3al bouton mta3 el console.",
+   "arabic": "الكرهبة باش تاقف وحدها. يا chauffeur, كان انتي لاباس, نزل عال bouton متاع ال console."
+  },
+  "tn/L15": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "18b6507e42b41eceb1c5d54bdb2d73e923795a5a0a1a0806ea9d24a0425770dc",
+   "sha256": "26ee82420817b67e268461ca1cb219fd5140d887cb22feeaaaf0d14ea29071c0",
+   "durationS": 1.457,
+   "text": "El wa9fa tlaghat mel console.",
+   "arabic": "الوقفة تلاغات مال console."
+  },
+  "tn/L16": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "85cf715cf42902cdb280e4bcb163821c0f2a583787344696b5b5a3eaeaa6bbb3",
+   "sha256": "22aa1df4a8170bc2dc728788b96bee8db6091319c4c0e9f0d7ff5eefab502b50",
+   "durationS": 6.067,
+   "text": "El karhba wa9fet. Bech nkallem 190 ba3d khamsa secondes. 9oul le wala enzel bech tlaghi el appel.",
+   "arabic": "الكرهبة وقفت. باش نكلم 190 بعد خمسة secondes. قل le ولا انزل باش تلغي ال appel."
+  },
+  "tn/L16T": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "68ded7fc1748b1d512eff2aea7cc72990a59b1e831f79d02280790e19e53fc2c",
+   "sha256": "c50ff751b2d36f9767ec6b181a411b646254dbe275b8f345cdf7043983b29d17",
+   "durationS": 3.662,
+   "text": "El karhba wa9fet. Kallem 190. Tabba3 el marahel 3al écran.",
+   "arabic": "الكرهبة وقفت. كلّم 190. تبع المراهل عال écran."
+  },
+  "tn/L16_demo": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "d6c6f197215ef838bf54273137fd263cf6b61de91b6126818c509fd23ba94602",
+   "sha256": "69d5b4ddde060b0fb36f2ac0335e47d0fb617f206aa96e3834c4738ecc7bd25b",
+   "durationS": 6.396,
+   "text": "El karhba wa9fet. Bech nkallem el contact mta3ek ba3d khamsa secondes. 9oul le wala enzel bech tlaghi el appel.",
+   "arabic": "الكرهبة وقفت. باش نكلم ال contact متاعك بعد خمسة secondes. قل le ولا انزل باش تلغي ال appel."
+  },
+  "tn/L17": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "b61243d0a5418f3a8c355b30213fd24b5d3b06f31dc5ec2639df3e5931a6a05e",
+   "sha256": "321b856656855d4cb3312d5d7e513fc6c82db8aef1330c338553bc473d226914",
+   "durationS": 1.088,
+   "text": "El appel tlagha.",
+   "arabic": "ال appel تلاغة."
+  },
+  "tn/L18": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "72fafc0b577ad6366e356e49dfe3c0e38f97ea5fe4d1fec7923e931b89380bbd",
+   "sha256": "ffa68e3ddb19bfaead0790fb1b4927b83c5697d4c011a2671382e5d41a494847",
+   "durationS": 2.445,
+   "text": "Enzel 3al bouton lakhdher bech tkallem 190.",
+   "arabic": "انزل عال bouton الأخضر باش تكلم 190."
+  },
+  "tn/L19": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "781578e23d7b38c92abd00efa8b54f08763b1262520fcf35913fd2eeaeffb11a",
+   "sha256": "28a9fe11bb25becc6048d8280b9b6e6f6944e5fce2dcda5eb9132f7bc0cc6789",
+   "durationS": 5.182,
+   "text": "Urgence. El chauffeur yest7a9 3awn. Enzel 3al écran wala 9oul ey.",
+   "arabic": "Urgence. ال chauffeur يستحق عاون. انزل عال écran ولا قول اي."
+  },
+  "tn/L36": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "e131c0de3deb8d4582a73439028f7cc0ad166ffd17916f6242c762d09829c0c2",
+   "sha256": "f8eea0e302b87b8ad6cbb100c44399be7e366e1ad97993199fd86923e94782b1",
+   "durationS": 0.789,
+   "text": "Tabba3 el rythme.",
+   "arabic": "تبع ال rythme."
+  },
+  "tn/L37_1": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "9267cc8e817f53210d3274f05b66fedd5deea93655461fe72730a5c208854ebe",
+   "sha256": "d57704f5b1efbed59275a70018bb1bee939b4c6a7b8608f7522be32611472f44",
+   "durationS": 0.559,
+   "text": "D9i9a.",
+   "arabic": "دقيقة."
+  },
+  "tn/L37_10": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "985e14886ec197c5f2ae0502996217b43895323a0b71734bbb5978f27f73621a",
+   "sha256": "5e836ae75caa4e9ef9c14d95173411cb563b9ad699be8d6b516bab086b1ebb47",
+   "durationS": 0.968,
+   "text": "3achra d9aye9.",
+   "arabic": "عشرة دقايق."
+  },
+  "tn/L37_2": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "33df5bd5ab8aa00be7510c29b3d68da1b577d95bbe2d8a89213741403224da6d",
+   "sha256": "368d3896e5790b32d50a5cfffa1231288e97fee55a9749d7a0f360aaf7d5c989",
+   "durationS": 0.849,
+   "text": "Zouz d9aye9.",
+   "arabic": "زوز دقايق."
+  },
+  "tn/L37_3": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "a39d11b97a28bb14b14b2df85325c1326ae5be74ac6454fb0a8aef622b1e0fd1",
+   "sha256": "b9ce5cfde0815731247df17207fce157e00056dc8dbeddc25b3080aee53ce64e",
+   "durationS": 0.759,
+   "text": "Tletha d9aye9.",
+   "arabic": "ثلاثة دقايق."
+  },
+  "tn/L37_4": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "ec0031ef37d3935a8be143914fc889a472da9b723ff133b3a8e773469459701a",
+   "sha256": "94b70af7f3a595591f013fc25e6d7a51354e4ee723361137776ec6288649cf08",
+   "durationS": 0.617,
+   "text": "Arb3a d9aye9.",
+   "arabic": "أربعة دقايق."
+  },
+  "tn/L37_5": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "93392277efcf23503279667102d0e1928fb997edd47f222b9fa9a8cd42f7061a",
+   "sha256": "85bb5d9bc68b15081b2aadf0df3ff6c3e6c6ad415e5de90f6e9e6886fa15193d",
+   "durationS": 0.868,
+   "text": "Khamsa d9aye9.",
+   "arabic": "خمسة دقايق."
+  },
+  "tn/L37_6": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "f2280f1f7f0f9074152f37f66506b9c0bdf2707343efb9b8a74f9f347444c9b8",
+   "sha256": "1e5935cf31b202b7b7eae01f0d61fce446e86a201f2369fcac759d982b49299c",
+   "durationS": 0.898,
+   "text": "Setta d9aye9.",
+   "arabic": "ستة دقايق."
+  },
+  "tn/L37_7": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "00857285ab52691ff4159a39f19cfcd9cdee5945a1fb1469e3b83b9aff732ec2",
+   "sha256": "064e21261fad5182f44b20595f2c0712742f45c78b322055dbb7ba30878229ab",
+   "durationS": 0.829,
+   "text": "Sab3a d9aye9.",
+   "arabic": "سبعة دقايق."
+  },
+  "tn/L37_8": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "ccfd1e0fe2d771fca374fbe4e51de27ba6d71851b07dd7e46402f68382cf47a1",
+   "sha256": "4903292e3f0db0b1f530ac5445a61c25393dd308dc47b6269548d8972f021d8a",
+   "durationS": 0.918,
+   "text": "Thmanya d9aye9.",
+   "arabic": "ثمانية دقايق."
+  },
+  "tn/L37_9": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "1c63bdf5257bcfd5ac468ead50827baec5acc27269a46812b532ac1b6dc8a5f0",
+   "sha256": "46ed328d5036dc0b8bdcceb701d2b9b1c8697baeb633a9f3e4e7ba4145cd8ad8",
+   "durationS": 0.659,
+   "text": "Tes3a d9aye9.",
+   "arabic": "تسعة دقايق."
+  },
+  "tn/L38": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "9380c465c65b5b7ca75c03fea4647c24fbec41ffaf677048403bd74ed744a7d1",
+   "sha256": "d9c9eb5f47ab7434f0c6005464216e702e9af6d46b796e3bfc4c50766b898788",
+   "durationS": 2.615,
+   "text": "Ma fhemtech. 9oul ba3d, 3awed, wala arja3.",
+   "arabic": "ما فهمتش. قول بعد, عاود, ولا ارجع."
+  },
+  "tn/L39": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "97ecfe7836d84932250210a7e739b7b1774cc2e5d78d1a5b02b8a17218ef569b",
+   "sha256": "9d0fdd9717946d70f58d0cc76995f8076d393c4c1eebb80482b6d8e71116f8d7",
+   "durationS": 2.016,
+   "text": "9oul 3awed bech tesma3 el marahel mara okhra.",
+   "arabic": "قول عاود باش تسمع المرحل مرة اخرى."
+  },
+  "tn/L40": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "31c20b2cf3169da412558efef52aab5019c1edd5a20305f0c3d4ecdc447ff939",
+   "sha256": "4c60bba0e43dbbb3c71528ae1de5be067bd6702c26e9920769688bf0f635000d",
+   "durationS": 2.914,
+   "text": "Sket. Enzel 3al écran bech nebda men jdid.",
+   "arabic": "سكت. انزل عال écran باش نبدا من جديد."
+  },
+  "tn/L41": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "8a53db99789d461a891ccfbcfbee00e285fbd4fbff72a31480c9eca81e24d9a2",
+   "sha256": "85d6d332230a568f1fcca3c5df112fb03945b92d006bd117fb07b4f4491ff0d1",
+   "durationS": 0.888,
+   "text": "Ey, tfadhel.",
+   "arabic": "اي, تفضل."
+  },
+  "tn/L42": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "1d901369110f18a713ae68acd9462048ec5a1ff345fd86055d5025f23fbd35dd",
+   "sha256": "23843fcb265751f0093e7b2539776472a10f5dfedd173a3aec3a4a05c03b44d6",
+   "durationS": 1.429,
+   "text": "Les capteurs el kol yekhdmou.",
+   "arabic": "Les capteurs الكل يخدمو."
+  },
+  "tn/L43": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "f79c90189a28974ea65178abfb3fd0fb907f0884c7ad85c87ea89cff66bb7bc8",
+   "sha256": "94d4445c79279a0d1ca29620c26d9c70e68ded94b97055c871de0c480ea2b643",
+   "durationS": 3.722,
+   "text": "Ken ma tjewebch, el karhba tna99es w ta9ef wa7adha, w yetkallem el is3af.",
+   "arabic": "كان ما تجاوبش، الكرهبة تنقص وتاقف وحدها، ويتكلم الاسعاف."
+  },
+  "tn/L44": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "31280656da4facf2b1bb60077687a1fd245e5141c0035e52aa82f287cf0883c8",
+   "sha256": "ecada8721ec8ba9f2b74f1d797a3a7c2708c6f1c596805a3cf7b46f7c44789e6",
+   "durationS": 2.994,
+   "text": "Bech tlaghi el wa9fa, enzel 3al bouton mta3 el console.",
+   "arabic": "بش تلغي ال واقفة, انزال عال bouton متاع ال console."
+  },
+  "tn/L45": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "9c7bdd29f5c4151e1db06ecba4e1e1507e355f4d28f58d939f8b69c73f8dde2c",
+   "sha256": "22ad3560a92b4e9561eeb5ef90f0688ba5e8f75df385f0ea9823cefc51d10078",
+   "durationS": 2.704,
+   "text": "Sakket el sout. Les alertes yo93dou yekhdmou.",
+   "arabic": "ساكت ال صوت. Les alertes يقعدوا يخدموا."
+  },
+  "tn/L46": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "3c3a29cae8b86e1ae217adaeac70d8371b6c8287bdd774d553558b1cb483746c",
+   "sha256": "b6480f944d8bb28bd67ab93e9e86b8e2bf12debc856b3c3005aa3c96583e1614",
+   "durationS": 0.759,
+   "text": "El sout rja3.",
+   "arabic": "السوت رجع."
+  },
+  "tn/L47": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "bb45673fa3f0d743585e78960025b40cb6d4f9dbe2dfea84db025fd1cbd0a710",
+   "sha256": "21059580dccccc3bd6b0601a1272962c133153ba9668feaabc32994bb2a1f2ac",
+   "durationS": 0.519,
+   "text": "A9wa.",
+   "arabic": "أقوى."
+  },
+  "tn/L48": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "2c432d0984d1c3543f4336658ab03b43e32d4eb450f950a60df77f57b980caec",
+   "sha256": "775a84dc750ed93e8370a819016e29c33dd85c172db83dafc60b4b3dd77ac0ec",
+   "durationS": 0.609,
+   "text": "Adh3ef.",
+   "arabic": "اضعف."
+  },
+  "tn/L49": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "2b43e76658ec7ebf622c8b5cf98400936eb00e9ccf34b67764acd5257007274a",
+   "sha256": "e3283e1b552896a5bd4dfcc841f39cb4fb60678fa835a5696d9700a24e81cc64",
+   "durationS": 0.599,
+   "text": "Tounsi.",
+   "arabic": "تونسي."
+  },
+  "tn/L51": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "ae31591cc78c46fd81c556e443badf39de3c4c40f4d5d48b62af97ad6a7d1874",
+   "sha256": "b209609e563120a632d42c2685e9301cfe81bf1d331fe0a805c738866e17312b",
+   "durationS": 3.842,
+   "text": "Bech nkallem 190 ba3d khamsa secondes. 9oul le bech tlaghi.",
+   "arabic": "باش نكلم 190 بعد خمسة secondes. قل le باش تلاغي."
+  },
+  "tn/L51_demo": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "a4ad5157d2652f5842f360cf005f7419c879ab00af25b6217d14a7a3dfee577e",
+   "sha256": "ec78a2e6682fcc7626f71ba0e4234829471f3884dfa55881fb92e96e229e19df",
+   "durationS": 3.922,
+   "text": "Bech nkallem el contact mta3ek ba3d khamsa secondes. 9oul le bech tlaghi.",
+   "arabic": "باش نكلم ال contact متاعك بعد خمسة secondes. قل le باش تلاغي."
+  },
+  "tn/L52": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "0b1d7e7c1428d1cd9e7f68f45cd809df796d37a2a3308146d756cccffaeaf40a",
+   "sha256": "45140b01c9b7b8eb20990d2b36a9980b5d5d638ada90bc4883ce0c727277ada5",
+   "durationS": 2.714,
+   "text": "Ma3adech nesma3. Enzel 3al écran bech traja3ni.",
+   "arabic": "ماعادش نسمع. انزل عال écran باش ترجعني."
+  },
+  "tn/L53": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "0ab08e945c09a8dd4ec6952991706728e664361920b2d6da3ca23e23bafef5a7",
+   "sha256": "4e92ceacdd6c85b719509d407d375946c55bcbd82cea00e3745172f3175051fc",
+   "durationS": 0.928,
+   "text": "Men ghir mziya.",
+   "arabic": "من غير مزية."
+  },
+  "tn/L54": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "60610387f2e8f57439ef38fbe1ebf0e8258b0097244d52f40b16f5b99fecc7a1",
+   "sha256": "72c12095d86b30c73464c3fb60af54c19cd4ae3f4af881b0597ed4113be9859d",
+   "durationS": 3.119,
+   "text": "Ma najamch nwa9ef el karhba. Wa9ef ki tabda fi amen.",
+   "arabic": "ما نجمش نوقف الكرهبة. وقف كي تبدا في amen."
+  },
+  "tn/L55": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "9ded2b3749e14cda4c2db59d5cbedf843caacb0ea58d42663559f3df97c7910c",
+   "sha256": "20209bda5e917c43d04111128c7d783a482c42e123602361b7a738070c747563",
+   "durationS": 1.307,
+   "text": "Ma famma 7atta alerte tawa.",
+   "arabic": "ما فمة حتى alerte توا."
+  },
+  "tn/L56": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "7882100629616942ead2f634d8ed0424969d1591d651110e94626ef73a19ec43",
+   "sha256": "1597594c7fe85058b567d4cf928ad8dceb6899442ebb3490c24b2a4422c4c079",
+   "durationS": 2.106,
+   "text": "Wa9t tsou9, n3awnek ken fi SALUS.",
+   "arabic": "وقت تسوق، نعاونك كان في SALUS."
+  },
+  "tn/L57": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "206162bf8612baeeda69f2c2ed6670905c93c2a32983aa03f31a07ec76ac3616",
+   "sha256": "4839147f8f1576af281d7fa7c48d6f11a51a54af77c8db11fccd5c8af2e7b001",
+   "durationS": 0.729,
+   "text": "Ma fhemtech.",
+   "arabic": "ما فهمتش."
+  },
+  "tn/L58": {
+   "source": "tapra:tapra-speak-v1:sarra",
+   "fingerprint": "014301e890d3ed75d0b876c1c7f590b975320d84ee6e69348754b2f375ce38d7",
+   "sha256": "1f05e08995dd83475228796703172120056ca49f11c4b7f6adf65d59ae7627d5",
+   "durationS": 7.144,
+   "text": "Hedha appel automatique men SALUS. Moula el telifoun hedha yest7a9 3awn. El karhba wa9fet. O93od 3al khatt.",
+   "arabic": "هذا appel automatique men SALUS. مولا التليفون هذا يستحق عاون. الكرهبة وقفت. أقعد على خاط."
+  }
+ }
+}

@@ -1,0 +1,50 @@
+# What the Expo cloud build must NOT receive. When this file exists, EAS uses it instead of
+# .gitignore, so it repeats every secret rule of both .gitignore files. It exists because
+# EAS did not honour mobile/.gitignore's "!certs/laptop-ca.pem" under the root "*.pem" rule,
+# and the build failed without the laptop authority's public certificate (12 Dec 2026).
+
+# Keys and certificates: never uploaded, except the one public certificate below.
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.mobileprovision
+!mobile/certs/laptop-ca.pem
+.env
+.env.*
+
+# Not needed to build the app (keeps the upload small)
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+dist/
+firmware/host/build/
+.pio/
+models/
+notebooks/
+benchmark-results.json
+assistant-bench*.json
+
+# Generated or local
+mobile/node_modules/
+node_modules/
+mobile/.expo/
+mobile/web-build/
+mobile/expo-env.d.ts
+mobile/android/
+mobile/ios/
+.kotlin/
+*.orig.*
+*.tsbuildinfo
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.vscode/
+.idea/
+.DS_Store

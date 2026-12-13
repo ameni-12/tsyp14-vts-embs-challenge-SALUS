@@ -11,6 +11,9 @@ jest.mock('expo-camera', () => ({
   useCameraPermissions: () => [{ granted: false }, jest.fn()],
 }));
 
+// Audio is native code too. No clip is bundled yet, so the voice never reaches the player here.
+jest.mock('expo-audio', () => require('./voice/expoAudioMock').expoAudioMock());
+
 const TOKEN = 'AbCdEfGhIjKlMnOpQrStUv';
 const PAIRING: Pairing = {
   host: '192.168.1.20',
@@ -70,7 +73,7 @@ describe('app skeleton', () => {
     expect(screen.getByText('Exit driving mode')).toBeOnTheScreen();
   });
 
-  test('driving mode has one marked empty area for the voice agent', async () => {
+  test('driving mode has one area for the voice agent', async () => {
     await render(<App link={link} />);
     await fireEvent.press(screen.getByLabelText('Enter driving mode'));
     expect(screen.getAllByTestId('voice-agent-slot')).toHaveLength(1);

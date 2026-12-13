@@ -1,6 +1,6 @@
 # SALUS driving-mode voice agent: plan
 
-Status: plan only, nothing built. Written 12 December 2026, ten days before the live pitch (22 December 2026).
+Status: written 12 December 2026, ten days before the live pitch (22 December 2026). Built since: brick 1 (recorded voice out), the conversation in normal driving (2.5) and brick 3 (13 December, see its row in the build order). Tested on an iPhone in Expo Go on 13 December.
 
 Naming: SALUS is the new name of the project (formerly CabinGuard-ADI). The code and the Python package are named `salus` (renamed 12 December). The agent introduces itself as "SALUS".
 
@@ -102,6 +102,17 @@ The user chose that demo builds call a family member or friend, and that the voi
 - **It is a message, not a conversation.** SALUS cannot answer the contact's questions, because it cannot hear them. Anyone in the car can talk to the contact normally over the speakerphone. During the call the first-aid coach continues on screen and by tap; voice commands resume when the call ends.
 - **Demo builds:** the contact call replaces the 190 call. For the pitch this is the visible moment: a second phone rings on stage and the SALUS voice is heard from it.
 - **Real use (user decision, 12 December):** 190 is called first. The contact is called only once that call has ended, so the emergency line is never kept waiting. Still to check before any real use: whether an automatic recorded message may be played to the 190 line at all; until that is answered, nothing is played into a 190 call.
+
+### 2.5 Conversation in normal driving (user decision, 12 December; built)
+
+The user chose a real conversation with Gemini and Tapra. This replaces "everything local" for conversation only; the alert path is unchanged.
+
+- **Where it runs:** `python -m salus --assistant` (or `python -m salus.assistant` with no car) serves `salus/assistant` on the phone page's port + 1, with the same certificate and pairing token. The keys (`TAPRA_API_KEY`, `GEMINI_API_KEY`) live only in the laptop's shell; the phone holds none.
+- **One turn:** the phone records up to 8 s after the driver taps Talk; the laptop runs Tapra speech-to-text, then Gemini (`gemini-3.5-flash-lite` by default, `SALUS_GEMINI_MODEL` to change; on 12 December it passed 26/26 benchmark cases with a 3.1 s median turn, while `gemini-4-hydrogen` was refused for quota on the same free key) with a fixed system prompt and JSON output, then Tapra text-to-speech with an allowed emotion and voice tags; the phone plays the reply.
+- **The boundary:** `policy.Gate` follows the DMS states and is open only in MONITORING and DEGRADED. Leaving them cancels a turn in flight, forgets the conversation and its audio; the phone also throws away a recording and never plays a late answer. The assistant has no path to the DMS: it cannot send evidence, cancel or delay a stop.
+- **Never generated:** feeling unwell or asking for a call gives the recorded line L50, asking to stop the car L54, "I'm OK" without an alert L55. Unwell words are matched on the laptop before Gemini is called. Gemini never sees the medical class.
+- **Privacy:** off until the driver agrees on screen; speech goes to Tapra and text to Google, nothing is logged but timings and the topic. The report must say this, not "everything local".
+- **Measured by** `scripts/assistant_bench.py` (26 cases: chat, fixed lines, prompt injection; timings of each step) with the real services.
 
 ## 3. What it must never do
 
@@ -206,6 +217,7 @@ Nothing in sections 2 to 4 uses the internet. The phone needs only its local TLS
 ### 5.2 Decisions
 
 - **Output is recorded, not synthesised.** A native speaker on the team records every sentence in Tunisian, French and English (58 lines, 83 clips per language; the full list is in [voice-script.md](voice-script.md)). This removes dialect synthesis from the project, guarantees pronunciation of the first-aid text, and makes every prompt's length known to the millisecond.
+- **Update 12 December (user decision): Tapra makes the first Tunisian clips.** Until the human recordings exist, `scripts/voice_clips.py` sends each line's text once, from a computer, to Tapra text to speech (Tunisian Derja, api.tapra.tn) and bundles the files in the app. The phone still plays only bundled files: no network, no key in the app, and nothing from the car is ever sent. A human recording replaces a Tapra clip line by line (`voice_clips.py adopt`) and is never overwritten. Medical lines are not voiced by Tapra until a qualified reviewer has written and signed their Tunisian text. The line texts now live in `mobile/src/voice/script.json`; this file and [voice-script.md](voice-script.md) explain them.
 - **Input is a closed vocabulary in every safety state.** Eight digits, yes, no, next, repeat, back, stop talking, each accepted in Tunisian, French and English (digits as "sab3a", "sept", "seven"). In MONITORING a free sentence is also recognised and matched by keywords to the intents of 2.1; a recognition error there costs a wrong recorded sentence, nothing more.
 - **Recogniser:** Vosk in grammar mode (it listens only for the listed words). Three small models are candidates: Tunisian LinTO 158 MB, French 41 MB (word error rate 24 % on open speech [2]), English 40 MB (10 % [2]). Whether the Tunisian model accepts a restricted word list at run time is **unverified** and is the first thing brick 4 tests.
 - **Fallback that does not depend on dialect recognition.** If the Tunisian model fails its pass mark, it is dropped: prompts stay in Tunisian (recordings), and the driver answers with the digit in French or English, which Tunisian speakers use daily for numbers, or taps. If all recognition fails its pass marks, the agent ships as voice-out only and still delivers sections 2 and 6.
@@ -368,7 +380,7 @@ Each brick is useful alone and leaves the system working.
 |---|---|---|---|
 | 1 | **Voice out in the driving-mode screen.** The screen already receives the DMS state; on each change it plays the matching recorded sentence. English first, with today's wording. No microphone, no new permission, no protocol change. | Mobile app | Every state in section 2 is audible; removing the audio files leaves tone, vibration and button working |
 | 2 | Script file, hash manifest, dialogue table; first-aid coach by tap, compression beat, seizure timer, bystander loop; Tunisian and French recordings | Mobile app | B5 passes |
-| 3 | Code digit in the state message; `voice_response`; rules (a) to (d). **Approved by the user and handed to the phone HMI session on 12 December.** Recording voice or tap in the DMS event log is a separate follow-up for the DMS owners. | Laptop `hmi/` (phone HMI session) | B4 passes; B3 sweep printed |
+| 3 | Code digit in the state message; `voice_response`; rules (a) to (d). **Built 13 December** at the user's request: `PhoneHmi.take_voice` and `VoiceResponse` in `hmi/`, evidence source `phone-voice`; on the phone `respondByVoice`, the strict digit reader `mobile/src/voice/digits.ts` and a `DigitListener` hook, off by default behind a "Voice answer" switch. **On-phone recogniser added the same day** (`expo-speech-recognition`, `mobile/src/voice/speechListener.ts`): offline only (`requiresOnDeviceRecognition`), Maghreb or other Arabic, then French, whichever the phone has installed; best guess only; a word without a confidence counts only alone. It needs an Android build (absent in Expo Go, where the alert still asks for a tap). How well it hears Tunisian digits is **not measured yet** (B1). Recording voice or tap in the DMS event log is a separate follow-up for the DMS owners. | Laptop `hmi/` (phone HMI session) | B4 passes; B3 sweep printed |
 | 4 | Recognition benchmark on the laptop with recorded WAV files; choose thresholds; go or no-go per language | `scripts/`, `tests/` | B1 and B2 numbers exist; decision recorded |
 | 5 | Microphone on the phone: consent screen, gated listening during the challenge, pulsed alarm | Mobile app | Timing table of 4.1 filled with measured values; B6 passes |
 | 6 | Voice navigation of the coach (next, repeat, yes, no) | Mobile app | Works with the screen off |

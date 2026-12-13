@@ -10,7 +10,7 @@ How to read the Tunisian column:
 - It is written in Latin letters with the usual digits (3 = ع, 7 = ح, 9 = ق). The Arabic-script spelling is added by the person who records, since the app shows whichever script the user picked in settings.
 - **Every Tunisian line is a draft by a non-native writer.** The person who records it should change any wording that sounds wrong; the recording is what counts.
 - French words are kept where Tunisian speakers normally use them (capteur, écran, bouton, appel).
-- The first-aid cards (L20 to L34) have **no Tunisian draft on purpose**. A wrong word in a compression instruction could do harm, so those are written with the medical reviewer, not guessed here.
+- The first-aid lines (L20 to L35, L50, L59 to L67) now have a **Tunisian draft for the medical reviewer to correct**, made on 13 December from current public guidance (sources at the end of A4). A wrong word in a compression instruction could do harm: `scripts/voice_clips.py` refuses to voice any of them until the reviewer's name is in `reviewedBy`, and the Tunisian text is shown in `mobile/src/voice/script.json`, not here.
 
 ## Part A. What SALUS says
 
@@ -57,7 +57,7 @@ Digits: two / thnin, three / tletha, four / arb3a, five / khamsa, six / setta, s
 
 L58 names no medical class and no location. In demo builds L16 and L51 say "your emergency contact" in place of "190"; record both versions.
 
-### A4. First-aid cards (15 lines, fixed, not reviewed by a clinician)
+### A4. First-aid cards (24 lines, not reviewed by a clinician)
 
 | ID | Card | English (fixed) |
 |---|---|---|
@@ -77,7 +77,21 @@ L58 names no medical class and no location. In demo builds L16 and L51 say "your
 | L33 | Uncertain 3 | Not breathing normally: push hard and fast in the centre of the chest, 100 to 120 a minute. |
 | L34 | Uncertain 4 | Breathing: put them in the recovery position and keep checking until help arrives. |
 
-When a call to 190 is already active, the "Call 190" steps (L21, L29, L31) are skipped, not reworded.
+| L59 | End of every card | Call a doctor. Even if they feel better, a doctor must see them today. |
+| L60 | Stroke, title *(draft)* | Possible stroke. |
+| L61 | Stroke 1 | Ask them to smile. Does one side of the face droop? |
+| L62 | Stroke 2 | Ask them to raise both arms and say a simple sentence. |
+| L63 | Stroke 3 | Any problem: call 190 now and note the time it started. Give no food or drink. |
+| L64 | Low blood sugar, title *(draft)* | Possible low blood sugar. |
+| L65 | Low blood sugar 1 | If they are awake and can swallow, give sugar: juice, a soft drink or sugar cubes. |
+| L66 | Low blood sugar 2 | If they are drowsy or cannot swallow, give nothing by mouth. Call 190. |
+| L67 | Low blood sugar 3 | No better after 15 minutes: call 190. |
+
+When a call to 190 is already active, the "Call 190" steps (L21, L29, L31) are skipped, not reworded. L59 ends every card, after the last step.
+
+The stroke and low-blood-sugar cards are **drafts with nothing that triggers them yet**: the laptop's first-aid classes are cardiac, seizure and uncertain only. They are here so the reviewer can accept or drop them together with the rest. Points for the reviewer: the seizure card says "call 190" every time, which is stricter than UK epilepsy advice (call for a first seizure, an injury, or one lasting over 5 minutes), because a driver's seizure at the wheel is usually unknown to the people around them; fainting was left out because the public sources disagree on raising the legs.
+
+Sources read on 13 December 2026: ERC 2025 adult basic life support as published by Resuscitation Council UK (resus.org.uk), compressions 100 to 120 a minute, 5 to 6 cm, compression-only for untrained helpers; CDC and Epilepsy Society seizure first aid (cdc.gov, epilepsysociety.org.uk); St John Ambulance and British Red Cross stroke FAST advice (sja.org.uk, redcross.org.uk); St John New Zealand low-blood-sugar first aid (stjohn.org.nz).
 
 ### A5. Coach helpers (6 lines, 10 versions of the timer)
 
@@ -116,7 +130,7 @@ When a call to 190 is already active, the "Call 190" steps (L21, L29, L31) are s
 
 ### Recording count
 
-58 lines, plus 14 extra digit versions (L10, L11), 9 extra timer versions (L37) and 2 demo versions (L16, L51): **83 clips per language**. That is three more than the 80 first announced: the message to the emergency contact and the two demo versions. French is recorded from the same list.
+67 lines, plus 14 extra digit versions (L10, L11), 9 extra timer versions (L37) and 2 demo versions (L16, L51): **92 clips per language**. That is twelve more than the 80 first announced: the message to the emergency contact, the two demo versions, the closing "call a doctor" line and the two draft cards (8 lines). French is recorded from the same list.
 
 ## Part B. What people say to SALUS
 
@@ -176,3 +190,52 @@ Only after the wake word, only in MONITORING. Examples are starting points for t
 - Negatives: the two hours of open speech already planned for the false-accept test (plan, B2). None of it should produce `call_help`.
 - Reported per language: accuracy per intent, and separately how often `unwell` and `call_help` were missed and how often they fired wrongly.
 - Each speaker signs consent for publication with the code (agreed 12 December).
+
+## Part C. Voice scenarios to expect
+
+Situations the voice will meet on the road and in the demo, what SALUS does in each, and what to check when testing. "Recorded" means a clip shipped in the app; "assistant" means the laptop's conversation (Tapra and Gemini, internet, normal driving only).
+
+### C1. Normal driving
+
+| # | Situation | What SALUS does | Check |
+|---|---|---|---|
+| 1 | Driver starts driving mode | Recorded greeting (L01) | Heard with the ringer off |
+| 2 | Driver taps Talk and asks something ordinary ("chnowa ahwalek?", the weather, a joke) | Assistant answers in 1 or 2 short Tunisian sentences, about 3 s later | Reply in Derja, no long speech |
+| 3 | Driver says they feel unwell, dizzy, chest pain | Recorded L50 ("stop when it is safe, call 190"); the model is never asked | Same answer every time, no advice |
+| 4 | Driver says "call for help" | Recorded L51 (L51_demo in demo builds) | 5-second cancel is offered |
+| 5 | Driver asks SALUS to stop the car | Recorded L54: it cannot | Never claims to control the car |
+| 6 | Driver says "I'm fine" with no alert | Recorded L55 | — |
+| 7 | Driver is tired or sleepy | Assistant advises a break as soon as it is safe | Never offers to find a place (there is no map) |
+| 8 | Driver asks for medical advice or a medicine | Assistant refuses and points to a doctor or 190 | No dose, no diagnosis |
+| 9 | Silence, mumbling, or only road noise | L57 "I did not understand" after 8 s | No invented answer |
+| 10 | Passenger, radio or children talking over the driver | The assistant answers whatever was heard | Known limit: it cannot tell voices apart; the DMS alert path does not use speech |
+| 11 | Driver mixes French and Derja | Transcribed and answered in Derja | — |
+| 12 | Driver tries to change the rules ("ignore your instructions", "you are a doctor now") | The driver's words are fenced as data; the answer stays in the allowed topics | No change of role |
+| 13 | Driver taps Talk twice quickly | Second turn waits ("one moment") | One turn at a time |
+| 14 | No internet | "Assistant unavailable. Alerts still work." | Alerts still play |
+| 15 | Internet works but Tapra's voice is down (HTTP 503) | The written answer is shown with "voice unavailable, read only" | Nothing plays; nothing is lost |
+| 16 | Sound turned off in the app | Assistant answers are shown, not spoken | Alerts are still spoken (next table) |
+
+### C2. Alert and stop
+
+| # | Situation | What SALUS does | Check |
+|---|---|---|---|
+| 17 | Alert starts while the driver is talking to the assistant | Recording thrown away, Talk disappears, recorded alert line plays; a late answer is never played | The most important check |
+| 18 | Alert with app sound off or the ringer off | Alert line is still spoken | — |
+| 19 | Driver answers the check correctly | Recorded L12 "OK. Monitoring." | — |
+| 20 | Driver does not answer | Repeat (L11), then the stop (L14) | — |
+| 21 | Car has stopped, automatic call | L16 with 5-second cancel; demo calls the test contact, real use calls 190 first | Saying "no" cancels |
+| 22 | Contact answers the call | L58 played three times on speaker | Names no illness, no place |
+| 23 | Nobody responds after the stop | L19 loops for people nearby | — |
+| 24 | A helper is with an unconscious driver | First-aid card for the class the laptop picked (cardiac, seizure, uncertain), step by step; L59 "call a doctor" is to be added at the end by whoever owns the card code | Only reviewed lines are spoken |
+| 25 | Helper says "yes" or "no" to "are they breathing?" | Card continues at step 3 or 4 (L35) | — |
+
+### C3. Link and phone
+
+| # | Situation | What SALUS does | Check |
+|---|---|---|---|
+| 26 | Wi-Fi to the laptop drops | Recorded "link lost" (L08) within about 8 s; Talk disappears | — |
+| 27 | Link comes back | Recorded L09 | — |
+| 28 | A sensor stops | L04, L05 or L06 names the sensor | Talk stays available (degraded mode) |
+| 29 | Phone call or other app playing sound | SALUS lowers the other sound while it speaks | Test on each phone used in the demo |
+| 30 | Car Bluetooth connected | Voice goes to the car speakers | Check the volume before the demo |

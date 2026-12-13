@@ -48,6 +48,21 @@
         {
           "caCertificate": "./certs/laptop-ca.pem"
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "SALUS listens only after you tap Talk, during normal driving, to answer you.",
+          "recordAudioAndroid": true,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "SALUS listens only after you tap Talk, or during an alert if you turned Voice answer on, to hear your answer.",
+          "speechRecognitionPermission": "In an alert, SALUS recognises the digit you say on this phone only. Nothing you say in an alert leaves the phone."
+        }
       ]
     ]
   }

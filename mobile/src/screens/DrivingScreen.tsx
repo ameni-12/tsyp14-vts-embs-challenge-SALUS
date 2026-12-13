@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLink, useLinkClock, useLinkSnapshot } from '../link/LinkContext';
 import { AID_SOURCE } from '../state/firstAid';
 import { driveView } from '../state/view';
+import { VoiceAgent } from '../voice/VoiceAgent';
 
 const BUZZ = [0, 500, 200, 500, 200, 500, 800]; // repeats until answered or the alert ends
 
@@ -61,13 +62,11 @@ export function DrivingScreen() {
         )}
       </ScrollView>
 
-      {/* ==================== VOICE AGENT SLOT ====================
-          Reserved for the voice agent (English or Tunisian Arabic). Nothing is built here yet:
-          no microphone, no speech, no network. Replace this one View when the agent is added. */}
-      <View testID="voice-agent-slot" style={styles.voiceSlot}>
-        <Text style={styles.voiceText}>Voice agent area (not built yet)</Text>
+      {/* The SALUS voice: says one recorded line per state change (Tunisian first). It only
+          plays bundled clips: no microphone, no network, and the alert works without it. */}
+      <View testID="voice-agent-slot">
+        <VoiceAgent />
       </View>
-      {/* ================== END OF VOICE AGENT SLOT ================== */}
 
       <Button title="Exit driving mode" onPress={() => navigation.navigate('Home' as never)} />
     </SafeAreaView>
@@ -87,13 +86,4 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 22, fontWeight: 'bold' },
   step: { fontSize: 18 },
   source: { fontSize: 12, color: '#555555' },
-  voiceSlot: {
-    height: 96,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: '#888888',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  voiceText: { color: '#555555' },
 });

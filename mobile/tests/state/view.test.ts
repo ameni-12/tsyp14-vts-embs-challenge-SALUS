@@ -8,6 +8,7 @@ const report = (state: DmsState, extra: Partial<DmsReport> = {}): DmsReport => (
   challengeId: null,
   firstAid: null,
   lostSensor: null,
+  code: null,
   since: 10_000,
   timed: true,
   ...extra,

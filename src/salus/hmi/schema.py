@@ -84,8 +84,16 @@ class Response(_Strict):
     challenge_id: Annotated[int, Field(ge=0, le=0xFFFF_FFFF)]
 
 
+class VoiceResponse(_Strict):
+    """The phone heard the driver say this digit, on the phone, for this challenge."""
+
+    type: Literal["voice_response"]
+    challenge_id: Annotated[int, Field(ge=0, le=0xFFFF_FFFF)]
+    digit: Annotated[int, Field(ge=2, le=9)]
+
+
 HELLO = TypeAdapter(Hello)
-PairedMessage = Annotated[Ping | Ppg | Imu | Response, Field(discriminator="type")]
+PairedMessage = Annotated[Ping | Ppg | Imu | Response | VoiceResponse, Field(discriminator="type")]
 PAIRED_MESSAGE = TypeAdapter(PairedMessage)
 
 
@@ -94,6 +102,6 @@ def parse_hello(text: str) -> Hello:
     return HELLO.validate_json(text)
 
 
-def parse(text: str) -> Ping | Ppg | Imu | Response:
+def parse(text: str) -> Ping | Ppg | Imu | Response | VoiceResponse:
     """Parse one frame after pairing. Raises pydantic.ValidationError on anything off-schema."""
     return PAIRED_MESSAGE.validate_json(text)

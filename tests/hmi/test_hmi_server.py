@@ -393,6 +393,7 @@ def test_hmi_event_reaches_the_phone(rig):
         "challenge_id": None,
         "first_aid": "C1_CARDIAC",
         "lost_sensor": None,
+        "code": None,
     }
 
 

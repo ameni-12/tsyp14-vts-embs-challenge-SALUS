@@ -5,6 +5,7 @@ import {
   parseServerFrame,
   pingFrame,
   responseFrame,
+  voiceResponseFrame,
 } from '../../src/protocol/messages';
 
 const state = (extra: object = {}) =>
@@ -30,7 +31,7 @@ describe('parseServerFrame: frames the laptop sends', () => {
     const result = parseServerFrame(state({ state: name }));
     expect(result).toEqual({
       kind: 'ok',
-      message: { type: 'state', state: name, challengeId: null, firstAid: null, lostSensor: null },
+      message: { type: 'state', state: name, challengeId: null, firstAid: null, lostSensor: null, code: null },
     });
   });
 
@@ -51,6 +52,15 @@ describe('parseServerFrame: frames the laptop sends', () => {
     expect(result).toMatchObject({ kind: 'ok', message: { firstAid: 'C2_SEIZURE' } });
   });
 
+  test('carries the code digit of a challenge', () => {
+    const result = parseServerFrame(state({ state: 'ALERT', challenge_id: 3, code: 7 }));
+    expect(result).toMatchObject({ kind: 'ok', message: { challengeId: 3, code: 7 } });
+  });
+
+  test.each([1, 10, 6.5, '6', true])('refuses a code digit of %p', (code) => {
+    expect(parseServerFrame(state({ state: 'ALERT', challenge_id: 3, code })).kind).toBe('invalid');
+  });
+
   test('carries the name of a lost sensor', () => {
     const result = parseServerFrame(state({ state: 'DEGRADED', lost_sensor: 'webcam' }));
     expect(result).toMatchObject({ kind: 'ok', message: { lostSensor: 'webcam' } });
@@ -60,7 +70,7 @@ describe('parseServerFrame: frames the laptop sends', () => {
     const result = parseServerFrame('{"type":"state","state":"SUSPECT"}');
     expect(result).toEqual({
       kind: 'ok',
-      message: { type: 'state', state: 'SUSPECT', challengeId: null, firstAid: null, lostSensor: null },
+      message: { type: 'state', state: 'SUSPECT', challengeId: null, firstAid: null, lostSensor: null, code: null },
     });
   });
 
@@ -68,7 +78,7 @@ describe('parseServerFrame: frames the laptop sends', () => {
     const result = parseServerFrame(state({ extra: 'x', __proto__x: 1 }));
     expect(result).toEqual({
       kind: 'ok',
-      message: { type: 'state', state: 'MONITORING', challengeId: null, firstAid: null, lostSensor: null },
+      message: { type: 'state', state: 'MONITORING', challengeId: null, firstAid: null, lostSensor: null, code: null },
     });
   });
 });
@@ -134,5 +144,9 @@ describe('frames the phone sends', () => {
 
   test('response names the challenge it answers and carries no timestamp', () => {
     expect(JSON.parse(responseFrame(42))).toEqual({ type: 'response', challenge_id: 42 });
+  });
+
+  test('voice_response names the challenge and the digit heard, nothing else', () => {
+    expect(JSON.parse(voiceResponseFrame(42, 6))).toEqual({ type: 'voice_response', challenge_id: 42, digit: 6 });
   });
 });

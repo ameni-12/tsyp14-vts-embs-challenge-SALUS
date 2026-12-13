@@ -1,6 +1,7 @@
 // Messages of the phone link, as defined by the laptop in src/salus/hmi/server.py and
 // schema.py. The laptop sends three frames: {"type":"paired"}, {"type":"hb"} every 0.25 s, and
-// {"type":"state", state, challenge_id, first_aid, lost_sensor}. Everything that arrives is
+// {"type":"state", state, challenge_id, first_aid, lost_sensor, code}. `code` is the digit the
+// driver may say to answer the current challenge (2 to 9; null outside a challenge). Everything that arrives is
 // checked here before any other code sees it; only the checked fields are copied out.
 
 export const DMS_STATES = [
@@ -30,6 +31,7 @@ export interface StateMessage {
   challengeId: number | null;
   firstAid: FirstAidKind | null;
   lostSensor: string | null;
+  code: number | null;
 }
 export type ServerMessage = { type: 'paired' } | { type: 'hb' } | StateMessage;
 
@@ -65,9 +67,15 @@ function parseState(body: Record<string, unknown>): StateMessage | null {
     if (!PRINTABLE.test(lostSensor)) return null;
   }
 
+  const code = body.code ?? null;
+  if (code !== null) {
+    if (typeof code !== 'number' || !Number.isInteger(code) || code < 2 || code > 9) return null;
+  }
+
   return {
     type: 'state',
     state: state as DmsState,
+    code: code as number | null,
     challengeId: challenge as number | null,
     firstAid: firstAid as FirstAidKind | null,
     lostSensor: lostSensor as string | null,
@@ -109,3 +117,6 @@ export const helloFrame = (token: string): string => JSON.stringify({ type: 'hel
 export const pingFrame = (): string => JSON.stringify({ type: 'ping' });
 export const responseFrame = (challengeId: number): string =>
   JSON.stringify({ type: 'response', challenge_id: challengeId });
+/** The digit the phone heard the driver say. The laptop checks it against the code it drew. */
+export const voiceResponseFrame = (challengeId: number, digit: number): string =>
+  JSON.stringify({ type: 'voice_response', challenge_id: challengeId, digit });

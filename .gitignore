@@ -25,3 +25,6 @@ firmware/host/build/
 .vscode/
 .idea/
 .DS_Store
+
+# Assistant benchmark output (measured replies, not source)
+assistant-bench*.json

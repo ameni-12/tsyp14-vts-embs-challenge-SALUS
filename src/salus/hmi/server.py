@@ -4,6 +4,11 @@ The phone is untrusted input. It must present the pairing token within a few sec
 phone is served at a time, every message is size- and rate-limited and schema-checked, and the
 server stamps all times with its own clock. The phone can say "I'm OK" to the current challenge
 and nothing else: it cannot cancel a stop the car has accepted (that is a wired button).
+
+A spoken answer (voice_response) counts as the same "I'm OK" only if it names the code digit the
+laptop drew for this challenge, within two tries per challenge and one accepted voice answer per
+60 s (docs/voice-agent-plan.md 3.2, rules a to d). The phone recognises the digit; it is trusted
+no more than for a tap, and the code protects only against a voice that is not the driver's.
 """
 
 import asyncio
@@ -11,6 +16,7 @@ import hmac
 import ipaddress
 import json
 import logging
+import secrets
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -54,6 +60,9 @@ CLOSE_POLICY = 1008
 CLOSE_GOING_AWAY = 1001
 CLOSE_BUSY = 4409
 CHALLENGE_STATES = frozenset({SystemState.ALERT, SystemState.VERIFICATION})
+CODE_DIGITS = (2, 3, 4, 5, 6, 7, 8, 9)  # 0 and 1 sound like other words in Tunisian and French
+VOICE_TRIES_PER_CHALLENGE = 2  # so the digit cannot be found by trying all eight
+VOICE_GAP_S = 60.0  # at most one alert cancelled by voice per minute
 
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
@@ -100,25 +109,30 @@ class _Bucket:
         return False
 
 
-def event_message(event: HmiEvent) -> dict:
+def event_message(event: HmiEvent, code: int | None = None) -> dict:
     return {
         "type": "state",
         "state": event.state.name,
         "challenge_id": event.challenge_id,
         "first_aid": event.first_aid.name if event.first_aid is not None else None,
         "lost_sensor": event.lost_sensor,
+        "code": code,
     }
 
 
 class PhoneHmi:
     """HmiSink that forwards events to the paired phone. Safe to call from any event loop."""
 
-    def __init__(self) -> None:
+    def __init__(self, draw: Callable[[], int] | None = None) -> None:
         self._last: dict | None = None
         self._queue: asyncio.Queue | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self.challenge_id: int | None = None
         self._answered: int | None = None
+        self._draw = draw or (lambda: CODE_DIGITS[secrets.randbelow(len(CODE_DIGITS))])
+        self.code: int | None = None
+        self._voice_tries = 0
+        self._last_voice_accept: float | None = None
 
     @property
     def connected(self) -> bool:
@@ -128,10 +142,13 @@ class PhoneHmi:
         if event.state in CHALLENGE_STATES and event.challenge_id is not None:
             if event.challenge_id != self.challenge_id:
                 self._answered = None
+                self.code = self._draw()  # a new digit for every challenge
+                self._voice_tries = 0
             self.challenge_id = event.challenge_id
         else:
             self.challenge_id = None
-        message = event_message(event)
+            self.code = None
+        message = event_message(event, self.code)
         self._last = message
         loop, queue = self._loop, self._queue
         if loop is None or queue is None:
@@ -149,6 +166,23 @@ class PhoneHmi:
             return False
         self._answered = challenge_id
         return True
+
+    def take_voice(self, challenge_id: int, digit: int, now: float) -> str | None:
+        """None if this spoken digit answers the current challenge; else why it was refused."""
+        if self.challenge_id is None or challenge_id != self.challenge_id or self.code is None:
+            return "stale_challenge"
+        if self._answered == challenge_id:
+            return "stale_challenge"
+        if self._voice_tries >= VOICE_TRIES_PER_CHALLENGE:
+            return "voice_tries"
+        self._voice_tries += 1
+        if self._last_voice_accept is not None and now - self._last_voice_accept < VOICE_GAP_S:
+            return "voice_budget"
+        if not hmac.compare_digest(str(digit).encode(), str(self.code).encode()):
+            return "wrong_digit"
+        self._answered = challenge_id
+        self._last_voice_accept = now
+        return None
 
     @staticmethod
     def _enqueue(queue: asyncio.Queue, message: dict) -> None:
@@ -287,6 +321,14 @@ def create_app(
                     return reject("stale_challenge")
                 evidence_sink.put(
                     Evidence(Family.RESPONSIVENESS, "phone-button", now, score=0.0, sqi=1.0,
+                             hint=Hint.RESPONDED)
+                )
+            elif isinstance(message, schema.VoiceResponse):
+                refused = app.state.hmi.take_voice(message.challenge_id, message.digit, now)
+                if refused is not None:
+                    return reject(refused)
+                evidence_sink.put(
+                    Evidence(Family.RESPONSIVENESS, "phone-voice", now, score=0.0, sqi=1.0,
                              hint=Hint.RESPONDED)
                 )
             else:  # Ping: keeps the link alive, nothing to do
