@@ -6,8 +6,8 @@ distinct health masks, fault values, distinct states). Structural fields (ID set
 value sets) must be identical across classes. Each numeric feature gets an exact two-sided
 permutation test on the class difference of means, Bonferroni-corrected. Frame timing is NOT
 analysed. Power is limited by the number of runs: a pass means no leak large enough to see in
-`runs` captures, not a proof of indistinguishability. It also checks that 0x1A1 (and any 48-byte
-frame) never shows up on the chassis segment.
+`runs` captures, not a proof of indistinguishability. It also checks that 0x1A1 (and any
+report-sized frame) never shows up on the chassis segment.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from typing import Any
 import can
 
 from salus.attacks.core import Attacker, AttackOptions, AttackResult, Frame
-from salus.protocol.ids import CanId
+from salus.protocol.ids import SEALED_LEN, CanId
 from salus.protocol.messages import DmsStatus
 from salus.protocol.secure_frame import FRAME_LEN
 
@@ -151,13 +151,13 @@ def sniff_privacy(bus: can.BusABC, opts: AttackOptions) -> AttackResult:
                 key = f"0x{f.can_id:03X}"
                 seen[key] = seen.get(key, 0) + 1
             chassis_1a1 += sum(1 for f in cap.chassis if f.can_id == CanId.EMERGENCY_INFO)
-            chassis_48 += sum(1 for f in cap.chassis if len(f.data) == 48)
+            chassis_48 += sum(1 for f in cap.chassis if len(f.data) == SEALED_LEN)
     sig = result["significant_features"] or "none"
     sig_line = f"significant features at alpha {result['alpha_per_feature']:.1e}: {sig}"
     evidence = [f"{n} runs per class; frame timing not analysed",
                 f"structural differences: {result['structural_differences'] or 'none'}",
                 sig_line,
-                f"0x1A1 on the chassis segment: {chassis_1a1} (48-byte frames there: {chassis_48})"]
+                f"0x1A1 on the chassis segment: {chassis_1a1} (report-sized frames there: {chassis_48})"]
     if n < 4:
         evidence.append("WEAK: fewer than 4 runs per class, the tests have almost no power")
     held = not result["structural_differences"] and not result["significant_features"] \

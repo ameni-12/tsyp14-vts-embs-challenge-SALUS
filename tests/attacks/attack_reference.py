@@ -17,6 +17,7 @@ from salus.protocol.ids import (
     FAILURE_WINDOW_S,
     MAX_FAILURES,
     NONCE_LIFETIME_S,
+    SEALED_LEN,
     STATUS_TIMEOUT_S,
     VERIFICATION_S,
     AckStatus,
@@ -210,7 +211,7 @@ class ReferenceGateway:
             if not _plain(msg):
                 continue
             ident, data = msg.arbitration_id, bytes(msg.data)
-            if ident == CanId.EMERGENCY_INFO and len(data) == 48:
+            if ident == CanId.EMERGENCY_INFO and len(data) == SEALED_LEN:
                 self.psap.append(data)  # posted to the emergency centre, never to the chassis
                 if self.leak_psap_to_chassis:
                     self.chassis.send(to_message(ident, data))

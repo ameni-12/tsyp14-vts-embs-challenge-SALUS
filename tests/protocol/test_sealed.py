@@ -16,7 +16,7 @@ INFO = EmergencyInfo(
 )
 
 
-def test_sealed_report_is_48_bytes_and_opens_to_the_same_report():
+def test_sealed_report_is_one_fd_frame_and_opens_to_the_same_report():
     blob = seal(KEY, INFO)
     assert len(blob) == SEALED_LEN
     out = open_sealed(KEY, blob)
@@ -62,3 +62,22 @@ def test_sealing_needs_a_256_bit_key():
 def test_out_of_range_field_is_refused_with_a_value_error(field, value):
     with pytest.raises(ValueError):
         seal(KEY, EmergencyInfo(**{**INFO.__dict__, field: value}))
+
+
+def test_vitals_travel_in_the_report_and_default_to_not_measured():
+    from salus.protocol.sealed import NOT_MEASURED
+
+    assert SEALED_LEN == 64
+    plain = open_sealed(KEY, seal(KEY, INFO))
+    assert (plain.pulse_bpm, plain.pulse_irregular_pct, plain.ecg_bpm,
+            plain.ecg_ventricular_pct, plain.vitals_simulated) == (0, NOT_MEASURED, 0,
+                                                                   NOT_MEASURED, False)
+    vitals = {"pulse_bpm": 74, "pulse_irregular_pct": 3, "ecg_bpm": 76,
+              "ecg_ventricular_pct": 20, "vitals_simulated": True}
+    out = open_sealed(KEY, seal(KEY, EmergencyInfo(**{**INFO.__dict__, **vitals})))
+    assert {k: getattr(out, k) for k in vitals} == vitals
+
+
+def test_vitals_out_of_range_are_refused():
+    with pytest.raises(ValueError):
+        seal(KEY, EmergencyInfo(**{**INFO.__dict__, "pulse_bpm": 300}))

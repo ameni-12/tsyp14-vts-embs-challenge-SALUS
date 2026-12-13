@@ -184,3 +184,14 @@ async def test_report_is_accepted_only_close_to_the_time_it_was_made(age_s, stat
         response = await client.post(PSAP_PATH, json=b64(seal(PSAP_KEY, INFO)))
         assert (response.status_code, response.content) == (status, b"")
         assert ("C1_CARDIAC" in (await client.get("/")).text) == (status == 201)
+
+
+async def test_readings_at_the_stop_are_shown_and_simulated_ones_are_marked(psap):
+    vitals = {"pulse_bpm": 0, "pulse_irregular_pct": 255, "ecg_bpm": 0,
+              "ecg_ventricular_pct": 33, "vitals_simulated": True}
+    info = EmergencyInfo(**{**INFO.__dict__, **vitals})
+    assert (await psap.post(PSAP_PATH, json=b64(seal(PSAP_KEY, info)))).status_code == 201
+    page = (await psap.get("/")).text
+    for expected in ("no pulse measured", "ECG no beats", "ventricular beats 33 %",
+                     "SIMULATED (demo)", "not a diagnosis"):
+        assert expected in page

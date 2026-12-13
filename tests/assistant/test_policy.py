@@ -186,3 +186,21 @@ def test_fixed_topics_are_found_without_the_model(heard, topic):
     assert local_topic(heard) == topic
     if topic is not None:
         assert shape_reply(ok("generated"), heard).kind == "line"
+
+
+async def test_context_carries_the_live_readings_with_their_source():
+    from salus.sensors.readings import Readings
+
+    clock = Clock()
+    readings = Readings(clock)
+    readings.update("pulse", "simulated", hr_bpm=74.0, quality="good", irregular_pct=3)
+    gate = Gate(clock, readings)
+    await gate.publish(HmiEvent(SystemState.MONITORING))
+    pulse = gate.context()["readings"]["pulse"]
+    assert pulse == {"source": "simulated", "hr_bpm": 74.0, "quality": "good",
+                     "irregular_pct": 3}
+    assert Gate(clock).context()["readings"] is None
+
+
+def test_prompt_lets_the_model_read_values_out_but_never_interpret_them():
+    assert "readings" in SYSTEM_PROMPT and "Never interpret" in SYSTEM_PROMPT

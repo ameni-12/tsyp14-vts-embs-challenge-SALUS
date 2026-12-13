@@ -110,4 +110,4 @@ MIN_FAMILIES = 2
 
 # Emergency centre contract: the gateway POSTs JSON {"blob_b64": "<base64 of the sealed bytes>"}.
 PSAP_PATH = "/api/emergency"
-SEALED_LEN = 48
+SEALED_LEN = 64

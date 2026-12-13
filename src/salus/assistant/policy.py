@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 
 from salus.protocol.ids import SystemState
 from salus.protocol.interfaces import HmiEvent
+from salus.sensors.readings import Readings
 
 OPEN_STATES = frozenset({SystemState.MONITORING, SystemState.DEGRADED})
 
@@ -99,8 +100,9 @@ class Gate:
     """HmiSink: open only in normal driving. `epoch` changes every time the gate closes, so a
     turn that started before an alert can tell, after each await, that it must be dropped."""
 
-    def __init__(self, clock: Callable[[], float]) -> None:
+    def __init__(self, clock: Callable[[], float], readings: Readings | None = None) -> None:
         self._clock = clock
+        self._readings = readings
         self.state: SystemState | None = None
         self.lost_sensor: str | None = None
         self.epoch = 0
@@ -129,11 +131,14 @@ class Gate:
         return self.open and self.epoch == epoch
 
     def context(self) -> dict:
-        """The situation given to the model: no medical class, no position, no identity."""
+        """The situation given to the model: the live sensor readings (team decision, 13 Dec:
+        heart rate and rhythm included, as readings), but no event class, no position and no
+        identity."""
         return {
             "state": self.state.name if self.state is not None else "UNKNOWN",
             "lost_sensor": self.lost_sensor,
             "minutes_since_start": int((self._clock() - self.started) // 60),
+            "readings": self._readings.snapshot() if self._readings is not None else None,
         }
 
 

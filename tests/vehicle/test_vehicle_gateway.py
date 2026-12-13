@@ -212,7 +212,7 @@ def test_emergency_report_goes_to_the_emergency_centre_and_never_to_the_chassis(
     assert net.gateway.snapshot()["emergency.accepted"] == 1
 
 
-@pytest.mark.parametrize("length", [8, 20, 32, 64])
+@pytest.mark.parametrize("length", [8, 20, 32, 48])
 def test_emergency_report_of_the_wrong_length_is_dropped(net, length):
     assert net.from_dms(CanId.EMERGENCY_INFO, bytes(length)) == []
     assert net.reports == []

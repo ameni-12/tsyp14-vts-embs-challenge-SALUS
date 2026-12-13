@@ -17,9 +17,10 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Protocol
 
 from salus.protocol.ids import Family
-from salus.protocol.interfaces import Evidence, EvidenceSink, SampleBatch
+from salus.protocol.interfaces import Evidence, EvidenceSink, Hint, SampleBatch
 from salus.sensors.motion import MotionProcessor
 from salus.sensors.ppg import PpgProcessor
+from salus.sensors.readings import Readings
 
 log = logging.getLogger(__name__)
 
@@ -38,11 +39,15 @@ class PhoneSignals:
         self,
         period_s: float = EVIDENCE_PERIOD_S,
         clock: Callable[[], float] = time.monotonic,
+        readings: Readings | None = None,
+        label: str = "phone",
     ) -> None:
         if not period_s > 0:
             raise ValueError(f"period must be positive, got {period_s}")
         self.period_s = period_s
         self._clock = clock
+        self._readings = readings
+        self.label = label  # "phone", or "simulated" when the demo feeds it
         self._ppg = PpgProcessor()
         self._motion = MotionProcessor()
         self._lock = threading.Lock()  # the page server may deliver from another thread
@@ -56,7 +61,27 @@ class PhoneSignals:
 
     def evaluate(self, now: float) -> list[Evidence]:
         with self._lock:
-            return [self._ppg.evaluate(now), self._motion.evaluate(now)]
+            pulse, motion = self._ppg.evaluate(now), self._motion.evaluate(now)
+            if self._readings is not None:
+                self._report(pulse, motion)
+            return [pulse, motion]
+
+    def _report(self, pulse: Evidence, motion: Evidence) -> None:
+        """Readings for the console, the assistant and the report (never for the fusion)."""
+        if pulse.sqi > 0.0:
+            lost = pulse.hint is Hint.PULSE_LOSS and pulse.score > 0.5
+            a = self._ppg.last_assessment
+            self._readings.update(
+                "pulse", self.label,
+                hr_bpm=None if lost else self._ppg.last_hr_bpm,
+                quality="no pulse" if lost else (None if a is None else ("good" if a.good else "poor")),
+                irregular_pct=None if lost or a is None or a.p_irregular is None
+                else round(100.0 * a.p_irregular),
+            )
+        if motion.sqi > 0.0:
+            state = {Hint.RHYTHMIC_MOTION: "shaking", Hint.COLLAPSE: "slumped"}.get(
+                motion.hint, "normal") if motion.score > 0.5 else "normal"
+            self._readings.update("motion", self.label, state=state)
 
     async def run(self, sink: EvidenceSink) -> None:
         while True:

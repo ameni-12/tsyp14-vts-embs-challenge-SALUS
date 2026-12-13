@@ -36,13 +36,14 @@ class RecordingHmi:
 
 class Rig:
     def __init__(self, scenario: str | Scenario | None = None, *, ecu_alive: bool = True,
-                 stop_after_s: float = 0.5) -> None:
+                 stop_after_s: float = 0.5, readings=None) -> None:
         self.clock = Clock()
         self.ecu = FakeEcu(self.clock, stop_after_s=stop_after_s)
         self.ecu_alive = ecu_alive
         self.bus = open_bus(Segment.DMS)
         self.app = DmsApp(hmi=RecordingHmi(), bus=self.bus, clock=self.clock,
-                          wall_clock=lambda: WALL, position=POSITION)
+                          wall_clock=lambda: WALL, position=POSITION,
+                          readings=readings)
         self.scenario = load_scenario(scenario) if isinstance(scenario, str) else scenario
         self.extra: list[Evidence] = []  # re-stamped and fed on every evidence tick
         self.events: list[HmiEvent] = []

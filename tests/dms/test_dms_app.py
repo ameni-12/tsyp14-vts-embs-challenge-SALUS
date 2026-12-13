@@ -315,3 +315,24 @@ def test_a_flood_of_sources_cannot_crowd_out_the_vehicle_evidence(make_rig):
             rig.app.store.put(Evidence(Family.MOTION, f"flood-{i}", rig.clock.t, 0.0, 1.0))
     rig.run(1.0)
     assert Family.VEHICLE in rig.app.decision.healthy
+
+
+def test_live_readings_are_copied_into_the_sealed_report(make_rig):
+    from salus.sensors.readings import Readings
+
+    readings = Readings(lambda: 0.0)
+    readings.update("pulse", "simulated", hr_bpm=None, quality="no pulse", irregular_pct=None)
+    readings.update("ecg", "simulated", hr_bpm=None, beats_30s=12, ventricular_pct=33.4,
+                    counts={})
+    rig = make_rig("cardiac", readings=readings)
+    rig.run_until(S.STOPPED)
+    info = open_sealed(psap_key(), rig.ecu.emergency[0])
+    assert (info.pulse_bpm, info.pulse_irregular_pct, info.ecg_bpm, info.ecg_ventricular_pct,
+            info.vitals_simulated) == (0, 255, 0, 33, True)
+
+
+def test_without_readings_the_report_says_not_measured(make_rig):
+    rig = make_rig("cardiac")
+    rig.run_until(S.STOPPED)
+    info = open_sealed(psap_key(), rig.ecu.emergency[0])
+    assert (info.pulse_bpm, info.pulse_irregular_pct, info.vitals_simulated) == (0, 255, False)

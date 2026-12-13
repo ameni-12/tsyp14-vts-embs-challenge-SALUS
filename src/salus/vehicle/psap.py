@@ -25,7 +25,7 @@ from fastapi.responses import HTMLResponse
 
 from salus.protocol.ids import PSAP_PATH, SEALED_LEN
 from salus.protocol.keys import PSAP_KEY_NAME, load_or_create_key, state_dir
-from salus.protocol.sealed import EmergencyInfo, SealError, open_sealed
+from salus.protocol.sealed import NOT_MEASURED, EmergencyInfo, SealError, open_sealed
 
 MAX_REPORTS = 50
 MAX_AGE_S = 600.0  # a report older than this is a replay, not an emergency
@@ -77,6 +77,21 @@ async def _read_capped(request: Request) -> bytes | None:
     return bytes(body)
 
 
+def _vitals(info) -> str:
+    """Readings at the stop: pulse, the pulse model's irregular rhythm, ECG beats (if any)."""
+    parts = [f"pulse {info.pulse_bpm} bpm" if info.pulse_bpm else "no pulse measured"]
+    if info.pulse_irregular_pct != NOT_MEASURED:
+        parts.append(f"irregular rhythm {info.pulse_irregular_pct} %")
+    if info.ecg_bpm or info.ecg_ventricular_pct != NOT_MEASURED:
+        ecg = f"ECG {info.ecg_bpm} bpm" if info.ecg_bpm else "ECG no beats"
+        if info.ecg_ventricular_pct != NOT_MEASURED:
+            ecg += f", ventricular beats {info.ecg_ventricular_pct} % (30 s)"
+        parts.append(ecg)
+    if info.vitals_simulated:
+        parts.append("SIMULATED (demo)")
+    return "; ".join(parts)
+
+
 def _row(report: Report) -> str:
     info = report.info
     cells = [
@@ -89,6 +104,7 @@ def _row(report: Report) -> str:
         f"{info.lat_deg:.5f}, {info.lon_deg:.5f}",
         f"{info.speed_kmh} km/h",
         str(info.occupants),
+        _vitals(info),
     ]
     return "<tr>" + "".join(f"<td>{html.escape(cell)}</td>" for cell in cells) + "</tr>"
 
@@ -104,7 +120,7 @@ td,th{{border:1px solid #999;padding:.3em .6em;text-align:left}}</style></head>
 </body></html>
 """
 _COLUMNS = ("Received", "Event time", "Event", "Class", "Confidence", "Families that fired",
-            "Position", "Speed", "Occupants")
+            "Position", "Speed", "Occupants", "Readings at the stop (not a diagnosis)")
 
 
 def create_app(key: bytes, *, clock: Callable[[], float] = time.monotonic,

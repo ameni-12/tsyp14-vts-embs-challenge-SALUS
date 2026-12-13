@@ -10,6 +10,11 @@
                                              a run with no hardware at all)
     python -m salus --sensor-serial /dev/ttyUSB1
                                              also the pulse sensor board (firmware/sensor)
+    python -m salus --demo cardiac      synthetic raw signals through the real sensor pipelines
+                                             and models (pulse, wheel, ECG, and a face when
+                                             there is no webcam); the story's event starts at
+                                             --demo-event-at seconds. Stories: normal, cardiac,
+                                             seizure. Readings are labelled "simulated".
     python -m salus --assistant         also the spoken assistant (normal driving only) on
                                              the next port; needs TAPRA_API_KEY and
                                              GEMINI_API_KEY in the shell (see salus.assistant)
@@ -56,6 +61,7 @@ from salus.protocol.interfaces import Evidence, EvidenceSink, Hint, HmiEvent, Hm
 from salus.protocol.keys import load_or_create_key, state_dir
 from salus.sensors import pulse_board
 from salus.sensors.adapters import PhoneSignals, WebcamAdapter
+from salus.sensors.readings import Readings
 
 POSTURE_SOURCE = "webcam-posture"
 log = logging.getLogger(__name__)
@@ -119,6 +125,7 @@ class System:
     token: str | None = None
     addresses: list[str] = field(default_factory=list)
     assistant_app: FastAPI | None = None
+    readings: Readings | None = None
 
     def close(self) -> None:
         self.bus.shutdown()
@@ -139,6 +146,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--sensor-full-scale", type=float, default=pulse_board.FULL_SCALE,
                         metavar="COUNTS", help="sensor counts treated as full brightness "
                                                "(default: %(default).0f)")
+    parser.add_argument("--demo", choices=("normal", "cardiac", "seizure"), metavar="STORY",
+                        help="feed synthetic signals through the real pipelines "
+                             "(normal, cardiac or seizure)")
+    parser.add_argument("--demo-event-at", type=float, default=40.0, metavar="SECONDS",
+                        help="when the demo story's event starts (default: %(default).0f)")
     parser.add_argument("--assistant", action="store_true",
                         help="serve the spoken assistant on --port + 1 (normal driving only)")
     return parser
@@ -152,8 +164,11 @@ def build_system(args: argparse.Namespace) -> System:
         raise SystemExit(f"--face-model: no such file: {args.face_model}")
     if not args.sensor_full_scale > 0:
         raise SystemExit("--sensor-full-scale must be positive")
+    if args.demo and args.scenario:
+        raise SystemExit("--demo and --scenario are alternatives: give one")
     clock = time.monotonic
     store = EvidenceStore(clock)
+    readings = Readings(clock)
     adapters: list = []
     sinks: list[HmiSink] = [ConsoleHmi()]
     web_app = token = assistant_app = None
@@ -166,16 +181,29 @@ def build_system(args: argparse.Namespace) -> System:
         scenario = load_scenario(args.scenario)
         adapters.append(ScriptedAdapter(scenario))
         print(f"scenario {scenario.name}: {scenario.description}", flush=True)
+    if args.demo:
+        from salus.sensors.demo import DemoFeeder  # only when asked for
+        from salus.sensors.ecg import BeatModel
+
+        simulated = PhoneSignals(clock=clock, readings=readings, label="simulated")
+        adapters += [simulated, DemoFeeder(args.demo, simulated, readings, face=args.no_webcam,
+                                           ecg_model=BeatModel.load(),
+                                           event_at_s=args.demo_event_at, clock=clock)]
+        print(f"demo {args.demo}: synthetic signals, event at {args.demo_event_at:.0f} s",
+              flush=True)
     if not args.no_phone:
-        phone, phone_hmi, token = PhoneSignals(clock=clock), PhoneHmi(), make_token()
+        phone, phone_hmi, token = PhoneSignals(clock=clock, readings=readings), PhoneHmi(), make_token()
         addresses = lan_addresses()
-        web_app = create_app(store, phone, token, clock, hmi=phone_hmi,
-                             allowed_origins=origins_for(addresses, args.port))
-        adapters.append(phone)
+        # In the demo the phone is the driver's screen only: its own samples would mix with
+        # the simulated ones, so they are dropped.
+        web_app = create_app(store, _DropSamples() if args.demo else phone, token, clock,
+                             hmi=phone_hmi, allowed_origins=origins_for(addresses, args.port))
+        if not args.demo:
+            adapters.append(phone)
         sinks.append(phone_hmi)
         if args.assistant:
             from salus.assistant.wiring import build_assistant  # only when asked for
-            gate, assistant_app = build_assistant(token, clock)
+            gate, assistant_app = build_assistant(token, clock, readings=readings)
             sinks.append(gate)
     if not args.no_webcam:
         factory = {}
@@ -196,17 +224,32 @@ def build_system(args: argparse.Namespace) -> System:
     bus = open_bus(Segment.DMS)
     try:
         dms = DmsApp(hmi=hmi, bus=bus, adapters=adapters, store=store, clock=clock,
-                     position=args.position)
+                     position=args.position, readings=readings)
     except BaseException:
         bus.shutdown()
         raise
-    return System(dms, hmi, bus, adapters, web_app, token, addresses, assistant_app)
+    return System(dms, hmi, bus, adapters, web_app, token, addresses, assistant_app, readings)
+
+
+class _DropSamples:
+    """Sample sink that ignores the phone's samples (demo mode)."""
+
+    def put_samples(self, batch) -> None:
+        pass
+
+
+async def _print_readings(readings: Readings, period_s: float = 5.0) -> None:
+    while True:
+        await asyncio.sleep(period_s)
+        print(f"readings: {readings.line()}", flush=True)
 
 
 async def run(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     system = build_system(args)
     tasks = [asyncio.create_task(system.dms.run(), name="dms")]
+    if args.demo and system.readings is not None:
+        tasks.append(asyncio.create_task(_print_readings(system.readings), name="readings"))
     server = None
     servers: list = []
     try:
@@ -234,8 +277,10 @@ async def run(argv: Sequence[str] | None = None) -> int:
             server.should_exit = True
         for extra in servers:
             extra.should_exit = True
-        tasks[0].cancel()
-        # Wait for both: the page server needs a moment to close its connections cleanly.
+        for task in tasks:
+            if task.get_name() in ("dms", "readings"):
+                task.cancel()
+        # Wait for all: the page server needs a moment to close its connections cleanly.
         await asyncio.gather(*tasks, return_exceptions=True)
         system.close()
 

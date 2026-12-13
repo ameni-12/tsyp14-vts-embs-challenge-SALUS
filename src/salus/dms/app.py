@@ -27,7 +27,8 @@ from salus.protocol import keys
 from salus.protocol.ids import STATUS_PERIOD_S, EventClass, SystemState
 from salus.protocol.interfaces import HmiEvent, HmiSink, SensorAdapter
 from salus.protocol.messages import DmsStatus, VehState
-from salus.protocol.sealed import EmergencyInfo
+from salus.protocol.sealed import NOT_MEASURED, EmergencyInfo
+from salus.sensors.readings import Readings
 
 # ALERT and VERIFICATION are held this much longer than the protocol asks, so that the ECU,
 # which samples the 10 Hz status on its own clock, still observes their full durations.
@@ -48,11 +49,13 @@ class DmsApp:
                  sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
                  guard_s: float = HANDSHAKE_GUARD_S,
                  position: tuple[float, float] = (0.0, 0.0),
-                 state_dir: Path | None = None) -> None:
+                 state_dir: Path | None = None,
+                 readings: Readings | None = None) -> None:
         lat, lon = position
         if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
             raise ValueError(f"position out of range: {position}")
         self._hmi = hmi
+        self._readings = readings  # copied into the emergency report only, never into the fusion
         self._adapters = tuple(adapters)
         self._clock = clock
         self._wall_clock = wall_clock
@@ -120,7 +123,21 @@ class DmsApp:
                              confidence_pct=seen.confidence_pct, families=seen.firing,
                              unix_time=int(self._wall_clock()), lat_deg=self._position[0],
                              lon_deg=self._position[1], speed_kmh=min(255, round(speed)),
-                             event_id=secrets.randbelow(0x10000))
+                             event_id=secrets.randbelow(0x10000), **self._vitals())
+
+    def _vitals(self) -> dict:
+        """The live readings at the stop, in the report's units (see protocol/sealed.py)."""
+        snap = self._readings.snapshot() if self._readings is not None else {}
+        pulse, ecg = snap.get("pulse", {}), snap.get("ecg", {})
+
+        def byte(value, missing):
+            return missing if value is None else int(min(254, max(0, round(value))))
+
+        return {"pulse_bpm": byte(pulse.get("hr_bpm"), 0),
+                "pulse_irregular_pct": byte(pulse.get("irregular_pct"), NOT_MEASURED),
+                "ecg_bpm": byte(ecg.get("hr_bpm"), 0),
+                "ecg_ventricular_pct": byte(ecg.get("ventricular_pct"), NOT_MEASURED),
+                "vitals_simulated": any(v.get("source") == "simulated" for v in snap.values())}
 
     async def _control(self) -> None:
         due = self._clock()
