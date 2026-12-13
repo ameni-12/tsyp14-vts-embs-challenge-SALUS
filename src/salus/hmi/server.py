@@ -7,7 +7,7 @@ and nothing else: it cannot cancel a stop the car has accepted (that is a wired 
 
 A spoken answer (voice_response) counts as the same "I'm OK" only if it names the code digit the
 laptop drew for this challenge, within two tries per challenge and one accepted voice answer per
-60 s (docs/voice-agent-plan.md 3.2, rules a to d). The phone recognises the digit; it is trusted
+60 s. The phone recognises the digit; it is trusted
 no more than for a tap, and the code protects only against a voice that is not the driver's.
 
 Taps and spoken answers share one budget: at most PHONE_ANSWERS_PER_WINDOW alerts cancelled from

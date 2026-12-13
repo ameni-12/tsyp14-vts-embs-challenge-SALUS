@@ -1,7 +1,7 @@
 // Which recorded line SALUS says when the driving state changes. Pure: no React, no audio,
 // so every rule is tested in tests/voice/lines.test.ts.
 //
-// This is brick 1 of docs/voice-agent-plan.md: voice OUT only. Nothing here listens, and
+// Voice OUT only. Nothing here listens, and
 // nothing here can send anything to the laptop. Lines that promise something not built yet
 // (answering by voice, the automatic call) are replaced by the "interim" lines L10T, L11T, L16T.
 

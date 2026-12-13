@@ -1,8 +1,7 @@
 // Spoken answer to an alert: the driver says the code digit (2 to 9) the laptop drew. This file
 // turns what an on-phone recogniser heard into that digit, or into nothing. It is strict on
 // purpose: anything but one short utterance naming exactly one digit is not an answer, because
-// a groan, the radio or a passenger's sentence must never cancel an alert
-// (docs/voice-agent-plan.md 3.1 rule 5 and 3.2).
+// a groan, the radio or a passenger's sentence must never cancel an alert.
 
 /** The recogniser on the phone. Speech never leaves the phone on this path. */
 export interface DigitListener {

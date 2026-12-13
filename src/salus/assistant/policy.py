@@ -33,7 +33,7 @@ EMOTIONS = ("", "happy", "surprised", "sad")
 MAX_EMOTION_INTENSITY = 1.0
 VOICE_TAGS = frozenset({"pause-short", "pause", "breath", "hmm", "euh", "laugh"})
 
-# Topics answered by a fixed recorded line (docs/voice-script.md), never by generated text.
+# Topics answered by a fixed recorded line (mobile/src/voice/script.json), never by generated text.
 FIXED_LINES = {
     "unwell": "L50",     # "Stop when it is safe. Call 190." (medical, reviewed)
     "call_help": "L50",  # the automatic call is not built: same instruction

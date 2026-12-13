@@ -1,4 +1,4 @@
-"""Spoken answer to a challenge: the laptop's rules (docs/voice-agent-plan.md 3.2, a to d)."""
+"""Spoken answer to a challenge: the laptop's rules (salus.hmi.server)."""
 
 import asyncio
 import warnings

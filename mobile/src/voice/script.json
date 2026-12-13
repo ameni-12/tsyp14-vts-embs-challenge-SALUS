@@ -1,5 +1,5 @@
 {
- "about": "SALUS voice lines. Source of truth for the text of every clip; see docs/voice-script.md for the design. Tunisian is Latin-letter Arabizi drafted by a non-native writer: the person who records corrects it. Medical lines have no Tunisian text until a medically qualified reviewer writes it (set reviewedBy).",
+ "about": "SALUS voice lines. Source of truth for the text of every clip. Tunisian is Latin-letter Arabizi drafted by a non-native writer: the person who records corrects it. Medical lines have no Tunisian text until a medically qualified reviewer writes it (set reviewedBy).",
  "version": 1,
  "lines": [
   {"id": "L01", "group": "start", "when": "Driving mode starts, all good", "en": "SALUS is on. Sensors OK.", "tn": "SALUS yekhdem. Les capteurs labes.", "medical": false, "interim": false, "maxSeconds": null, "reviewedBy": null},
