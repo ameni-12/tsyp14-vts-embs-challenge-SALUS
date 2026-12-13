@@ -1,11 +1,12 @@
 // The SALUS voice in driving mode. It says one recorded line when the driving state changes and
-// shows the words. During normal driving the driver may also talk to SALUS (TalkButton): that
-// goes to the laptop's assistant, never to the DMS, and closes at the first sign of an alert.
+// shows the words. During normal driving the driver can also just talk to SALUS, hands-free
+// (HandsFree): that goes to the laptop's assistant, never to the DMS, and stops at the first
+// sign of an alert.
 // The alert works without any of this: vibration, the screen and the "I'm OK" button are
 // separate. Settings live in memory only, like everything else on this phone.
-// In an alert the driver may also answer by saying the code digit, if this build has an
-// on-phone recogniser and the driver switched it on: nothing heard leaves the phone except the
-// digit, and the laptop decides whether it counts (salus/hmi/server.py take_voice).
+// In an alert the driver may also answer by saying the code digit, when this build has an
+// on-phone recogniser (not in Expo Go): it is switched on by itself, nothing heard leaves the
+// phone except the digit, and the laptop decides whether it counts (salus/hmi/server.py take_voice).
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -17,13 +18,15 @@ import { answerFrom, type DigitListener } from './digits';
 import { FRESH, lineText, nextCue, type TunisianScript, type VoiceLang, type VoiceMemory } from './lines';
 import { createVoiceOut, type VoiceOut } from './player';
 import { createSpeechListener } from './speechListener';
-import { type Shown, TalkButton } from './TalkButton';
+import { HandsFree, type Shown } from './HandsFree';
+import type { Mic } from './mic';
 
 interface Props {
   voice?: VoiceOut; // tests pass a fake
   arabic?: Readonly<Record<string, string>>;
   fetchImpl?: FetchLike;
   listener?: DigitListener; // on-phone recogniser for the code digit; none in Expo Go
+  mic?: Mic; // tests pass a fake microphone
 }
 
 /** The prompt with the digit lasts at most 1.0 s; nothing heard before it ends + 150 ms counts. */
@@ -33,7 +36,7 @@ const ASKING_STATES = new Set(['ALERT', 'VERIFICATION']);
 
 type Said = { line: string; audible: boolean } | { shown: Shown };
 
-export function VoiceAgent({ voice, arabic = ARABIC, fetchImpl, listener: given }: Props) {
+export function VoiceAgent({ voice, arabic = ARABIC, fetchImpl, listener: given, mic }: Props) {
   const link = useLink();
   const snapshot = useLinkSnapshot();
   const out = useMemo(() => voice ?? createVoiceOut(), [voice]);
@@ -43,7 +46,7 @@ export function VoiceAgent({ voice, arabic = ARABIC, fetchImpl, listener: given 
   const [script, setScript] = useState<TunisianScript>('latin');
   const [muted, setMuted] = useState(false);
   const [said, setSaid] = useState<Said | null>(null);
-  const [voiceAnswer, setVoiceAnswer] = useState(false); // off until the driver switches it on
+  const [voiceAnswer, setVoiceAnswer] = useState(false); // on by itself where the phone can do it
   const settings = useRef({ lang, muted, voiceAnswer });
   settings.current = { lang, muted, voiceAnswer };
   const listenTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -89,16 +92,18 @@ export function VoiceAgent({ voice, arabic = ARABIC, fetchImpl, listener: given 
     if (audible && challengeId !== null && /^L1[01]_[2-9]$/.test(cue.line)) listenFor(challengeId, now);
   }, [snapshot, out]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toggleVoiceAnswer = async () => {
-    if (voiceAnswer) {
-      stopListening();
-      setVoiceAnswer(false);
-      return;
-    }
-    const ok = listener.enable === undefined ? true : await listener.enable();
-    if (ok) setVoiceAnswer(true);
-    else setSaid({ shown: { words: 'Voice answer is not possible on this phone (no offline Arabic or French). Tap instead.' } });
-  };
+  // Answering an alert by voice: switched on by itself wherever this phone can do it on-device.
+  useEffect(() => {
+    if (!listener.available) return undefined;
+    let alive = true;
+    const ready = listener.enable === undefined ? Promise.resolve(true) : listener.enable();
+    void ready.then((ok) => {
+      if (alive) setVoiceAnswer(ok);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [listener]);
 
   const toggleMute = () => {
     if (!muted) out.stop();
@@ -126,7 +131,7 @@ export function VoiceAgent({ voice, arabic = ARABIC, fetchImpl, listener: given 
       )}
       <Text style={styles.words} numberOfLines={3} testID="voice-words">{words}</Text>
       {note !== null && <Text style={styles.note}>{note}</Text>}
-      <TalkButton
+      <HandsFree
         open={talkOpen}
         endpoint={() => link.assistantEndpoint()}
         voice={out}
@@ -134,6 +139,7 @@ export function VoiceAgent({ voice, arabic = ARABIC, fetchImpl, listener: given 
         muted={muted}
         onShow={(shown) => setSaid({ shown })}
         fetchImpl={fetchImpl}
+        mic={mic}
       />
       <View style={styles.row}>
         <Chip label="تونسي" active={lang === 'tn'} onPress={() => setLang('tn')} />
@@ -148,11 +154,6 @@ export function VoiceAgent({ voice, arabic = ARABIC, fetchImpl, listener: given 
         )}
         <Chip label={muted ? 'Sound off' : 'Sound on'} active={!muted} onPress={toggleMute}
           hint="Alerts and stop messages are always spoken" />
-        {listener.available && (
-          <Chip label={voiceAnswer ? 'Voice answer on' : 'Voice answer off'} active={voiceAnswer}
-            onPress={() => void toggleVoiceAnswer()}
-            hint="In an alert, say the digit SALUS asks for. Heard on this phone only." />
-        )}
       </View>
     </View>
   );

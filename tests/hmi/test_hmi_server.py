@@ -387,6 +387,7 @@ def test_hmi_event_reaches_the_phone(rig):
         event = HmiEvent(SystemState.STOPPED, first_aid=EventClass.C1_CARDIAC)
         asyncio.run(app.state.hmi.publish(event))
         message = next_non_heartbeat(ws)
+    pad = message.pop("pad")
     assert message == {
         "type": "state",
         "state": "STOPPED",
@@ -394,7 +395,9 @@ def test_hmi_event_reaches_the_phone(rig):
         "first_aid": "C1_CARDIAC",
         "lost_sensor": None,
         "code": None,
+        "answer": True,
     }
+    assert pad.strip() == ""
 
 
 def test_last_state_is_replayed_on_pairing(rig):

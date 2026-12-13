@@ -42,7 +42,7 @@ def test_the_right_digit_answers_once():
     assert hmi.code == 6
     assert hmi.take_voice(1, 6, now=0.0) is None
     assert hmi.take_voice(1, 6, now=1.0) == "stale_challenge"  # one use per challenge
-    assert hmi.take_response(1) is False  # nor a tap after it
+    assert hmi.take_response(1, now=1.0) is False  # nor a tap after it
 
 
 def test_a_wrong_digit_is_refused_and_only_two_tries_count():
@@ -51,7 +51,7 @@ def test_a_wrong_digit_is_refused_and_only_two_tries_count():
     assert hmi.take_voice(1, 5, now=0.0) == "wrong_digit"
     assert hmi.take_voice(1, 4, now=0.1) == "wrong_digit"
     assert hmi.take_voice(1, 6, now=0.2) == "voice_tries"  # cannot try all eight
-    assert hmi.take_response(1) is True  # the tap still works
+    assert hmi.take_response(1, now=0.3) is True  # the tap still works
 
 
 def test_the_digit_is_new_for_each_challenge_and_kept_into_verification():
@@ -78,9 +78,9 @@ def test_one_voice_cancel_per_minute():
     assert hmi.take_voice(1, 4, now=100.0) is None
     alert(hmi, 2)
     assert hmi.take_voice(2, 4, now=130.0) == "voice_budget"
-    assert hmi.take_response(2) is True  # a tap is not budgeted
+    assert hmi.take_response(2, now=130.0) is True  # the voice gap does not apply to taps
     alert(hmi, 3)
-    assert hmi.take_voice(3, 4, now=160.5) is None
+    assert hmi.take_voice(3, 4, now=220.5) is None  # past the shared phone budget window too
 
 
 def test_the_default_draw_uses_all_eight_digits_and_no_others():

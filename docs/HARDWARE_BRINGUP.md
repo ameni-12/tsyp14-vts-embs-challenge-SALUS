@@ -14,7 +14,7 @@
 | Cancel button tested during a stop (`OVERRIDE`) | ⏳ To do |
 | Live run with the real pulse sensor (`--sensor-serial`) | ⏳ To do |
 | Both boards connected at the same time | ⏳ Blocked: only one USB cable |
-| ECG ONNX model wired into the system | ❌ Not integrated (see below) |
+| ECG ONNX model wired into the system | ✅ Report-only rhythm hint (see below) |
 
 ## 1. Hardware used
 
@@ -207,13 +207,31 @@ What this shows:
 
 ## 8. ECG ONNX model: status
 
-`models/ecg_rhythm/salus_ecg_cnn.onnx` (1D CNN, 69k parameters, MIT-BIH, AAMI classes N/S/V/F/Q) is **not loaded anywhere** in the running code, and `onnxruntime` is not a dependency.
+`models/ecg_rhythm/salus_ecg_cnn.onnx` (1D CNN, 69k parameters, MIT-BIH, AAMI classes N/S/V/F/Q) is loaded with OpenCV's dnn module by `src/salus/sensors/ecg.py`. It labels each beat of the seat-belt ECG, and the result is a **reading only**: it never feeds the fusion, so it can neither cause nor prevent a stop.
 
-- The cardiac cause is decided by a rule in `src/salus/dms/fusion.py`: `PULSE_LOSS` → C1, `RHYTHMIC_MOTION` → C2, both or neither → C3.
-- The model takes **ECG** (lead MLII, 360 Hz). The MAX30102 gives **PPG** (100 Hz), so the model cannot use the sensor's data.
-- Test macro F1 (N/S/V/F) is 0.475. Sensitivity is 96 % for V beats, 22 % for S and 5 % for F.
+- The cardiac cause is still decided by a rule in `src/salus/dms/fusion.py`: `PULSE_LOSS` → C1, `RHYTHMIC_MOTION` → C2, both or neither → C3.
+- The model takes **ECG** (lead MLII, 360 Hz). The MAX30102 gives **PPG**, so the model cannot use the pulse board's data. There is no ECG hardware yet: in the demo the seat-belt ECG is synthetic.
+- Test macro F1 (N/S/V/F) is 0.475. Sensitivity is 96 % for V beats, 22 % for S and 5 % for F, so only N and V are used.
+- The emergency report (version 3) carries one rhythm verdict: `NORMAL_BEATS`, `FREQUENT_VENTRICULAR` (≥ 10 % V beats), `NO_BEATS` (none for 5 s) or `NOT_MEASURED`, plus the seat-belt breathing rate. Both thresholds are UNVALIDATED.
 
-Possible next step: a bench script that replays MIT-BIH records through the ONNX model and adds the predicted rhythm to the emergency report.
+## 8b. Virtual hardware for the demo
+
+`python -m salus --demo cardiac|seizure|normal` runs on virtual hardware, through the same code as the real parts:
+
+| Part | Virtual version | Read by |
+|---|---|---|
+| Grip pulse board (ESP32 + MAX30102) | `boards/virtual.py`: speaks the firmware's serial protocol (COBS, CRC, HMAC-signed batches, session nonce) | the real `PulseBoard` adapter |
+| Steering-wheel motion sensor | synthetic IMU batches | `WheelImu` (`sensors/adapters.py`) |
+| Seat belt | synthetic ECG + belt strain | beat model (rhythm), `BreathingMonitor` (`sensors/belt.py`) |
+| Driver camera | synthetic eye and head observations | `FaceTracker` |
+
+The phone sits on the dashboard as screen and voice; its own samples are not used. Every reading is labelled "simulated".
+
+**Demo console.** With `--demo` the DMS also serves a console page on this laptop only: open **http://127.0.0.1:8446/** (change with `--console-port`, `0` turns it off). Start the car and the emergency centre first, then e.g. `python -m salus --demo normal`. The page shows the webcam with the face analysis drawn on it (a placeholder with `--no-webcam`), the DMS state timeline, the simulated readings, the fusion scores, whether the phone is paired (with a "Show pairing QR" button) and a link to the emergency centre. Its buttons drive the car (90 or 72 km/h with the throttle that holds the speed, cancel) and start an event the moment they are pressed: "Cardiac arrest now", "Seizure now", "Back to normal". Set the speed before the event (a pedal change counts as the driver responding); after `STOPPED`, restart `salus.vehicle` to drive again. `--demo cardiac --demo-event-at 90` still runs the scripted story.
+
+## 8c. Checking thresholds on real hardware
+
+`python -m salus --record DIR ...` writes every accepted raw sample batch to `DIR/<source>_<kind>.jsonl` (owner-only files; biometric data, record only with consent, delete when done). `python scripts/calibrate.py DIR --label normal` replays them through the real processors, counts false alarms and gives each UNVALIDATED threshold a verdict ("ok" or "too close", with a suggested value). Use `--label event` for an acted-out event to count detections.
 
 ## 9. Next steps
 
@@ -222,4 +240,4 @@ Possible next step: a bench script that replays MIT-BIH records through the ONNX
 3. Get a second USB data cable and run both boards together.
 4. Tune `FULL_SCALE` / LED current for the real MAX30102 (marked UNVALIDATED in `pulse_board.py`).
 5. Done 13 December: the power-up LED check is committed, and the wiring-test sketches are in `firmware/arduino/`.
-6. Optional: integrate the ECG model as a bench-only cause hint.
+6. Done 13 December: the ECG model is a report-only rhythm hint; record normal driving with `--record` and run `scripts/calibrate.py`.

@@ -3,6 +3,9 @@
 export const fakeRecorder = {
   uri: 'file:///cache/talk.m4a' as string | null,
   recording: false,
+  metering: -40 as number | undefined,
+  options: null as unknown,
+  getStatus: jest.fn((): { metering: number | undefined } => ({ metering: fakeRecorder.metering })),
   prepareToRecordAsync: jest.fn(async () => undefined),
   record: jest.fn(() => {
     fakeRecorder.recording = true;
@@ -18,7 +21,10 @@ export function expoAudioMock() {
   return {
     createAudioPlayer: jest.fn(),
     setAudioModeAsync: jest.fn(() => Promise.resolve()),
-    useAudioRecorder: () => fakeRecorder,
+    useAudioRecorder: (options: unknown) => {
+      fakeRecorder.options = options;
+      return fakeRecorder;
+    },
     RecordingPresets: { HIGH_QUALITY: {} },
     requestRecordingPermissionsAsync: jest.fn(async () => ({ ...permission })),
   };

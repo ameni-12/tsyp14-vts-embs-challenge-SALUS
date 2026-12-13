@@ -52,7 +52,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "SALUS listens only after you tap Talk, during normal driving, to answer you.",
+          "microphonePermission": "In driving mode, during normal driving only, SALUS listens hands-free so you can just talk to it. You can turn the microphone off at any time.",
           "recordAudioAndroid": true,
           "enableBackgroundPlayback": false
         }
@@ -60,7 +60,7 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "SALUS listens only after you tap Talk, or during an alert if you turned Voice answer on, to hear your answer.",
+          "microphonePermission": "In driving mode SALUS listens hands-free during normal driving, and in an alert for the code digit (recognised on this phone only).",
           "speechRecognitionPermission": "In an alert, SALUS recognises the digit you say on this phone only. Nothing you say in an alert leaves the phone."
         }
       ]

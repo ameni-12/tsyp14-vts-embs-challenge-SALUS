@@ -18,7 +18,8 @@ FIELDS = {
     "pulse": ("hr_bpm", "quality", "irregular_pct"),
     "motion": ("state",),
     "eyes": ("state", "head"),
-    "ecg": ("hr_bpm", "beats_30s", "ventricular_pct", "counts"),
+    "ecg": ("hr_bpm", "beats_30s", "ventricular_pct", "counts", "rhythm"),
+    "breathing": ("rate_bpm",),  # seat-belt strain sensor
 }
 
 
@@ -65,6 +66,9 @@ class Readings:
             v = e.get("ventricular_pct")
             share = f", ventricular {v:.0f} %" if v is not None else ""
             parts.append(f"ECG {hr}{share} ({e['source']})")
+        if b := snap.get("breathing"):
+            rate = f"{b['rate_bpm']:.0f} /min" if b.get("rate_bpm") else "no breathing"
+            parts.append(f"breathing {rate} ({b['source']})")
         if m := snap.get("motion"):
             parts.append(f"wheel {m['state']} ({m['source']})")
         if y := snap.get("eyes"):

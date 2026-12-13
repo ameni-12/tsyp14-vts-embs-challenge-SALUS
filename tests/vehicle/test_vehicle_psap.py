@@ -195,3 +195,20 @@ async def test_readings_at_the_stop_are_shown_and_simulated_ones_are_marked(psap
     for expected in ("no pulse measured", "ECG no beats", "ventricular beats 33 %",
                      "SIMULATED (demo)", "not a diagnosis"):
         assert expected in page
+
+
+async def test_ecg_rhythm_and_breathing_are_shown(psap):
+    from salus.protocol.sealed import EcgRhythm
+
+    info = EmergencyInfo(**{**INFO.__dict__, "ecg_rhythm": EcgRhythm.FREQUENT_VENTRICULAR,
+                            "breaths_per_min": 9})
+    assert (await psap.post(PSAP_PATH, json=b64(seal(PSAP_KEY, info)))).status_code == 201
+    page = (await psap.get("/")).text
+    for expected in ("ECG model: frequent ventricular beats", "breathing 9 /min"):
+        assert expected in page
+
+
+async def test_stopped_breathing_is_shown_and_a_missing_belt_is_not(psap):
+    stopped = EmergencyInfo(**{**INFO.__dict__, "breaths_per_min": 0})
+    assert (await psap.post(PSAP_PATH, json=b64(seal(PSAP_KEY, stopped)))).status_code == 201
+    assert "no breathing" in (await psap.get("/")).text

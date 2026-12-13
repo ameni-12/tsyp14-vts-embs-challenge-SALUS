@@ -107,7 +107,7 @@ The user chose that demo builds call a family member or friend, and that the voi
 
 The user chose a real conversation with Gemini and Tapra. This replaces "everything local" for conversation only; the alert path is unchanged.
 
-- **Where it runs:** `python -m salus --assistant` (or `python -m salus.assistant` with no car) serves `salus/assistant` on the phone page's port + 1, with the same certificate and pairing token. The keys (`TAPRA_API_KEY`, `GEMINI_API_KEY`) live only in the laptop's shell; the phone holds none.
+- **Where it runs:** `python -m salus` (or `python -m salus.assistant` with no car) serves, by itself whenever its keys are found, `salus/assistant` on the phone page's port + 1, with the same certificate and pairing token. The keys (`TAPRA_API_KEY`, `GEMINI_API_KEY`) live only on the laptop: in its shell, or in the owner-only file `assistant.env` of the state directory (`~/.local/state/salus`, mode 600; never in the project). `--no-assistant` leaves it off. The phone holds none.
 - **One turn:** the phone records up to 8 s after the driver taps Talk; the laptop runs Tapra speech-to-text, then Gemini (`gemini-3.5-flash-lite` by default, `SALUS_GEMINI_MODEL` to change; on 12 December it passed 26/26 benchmark cases with a 3.1 s median turn, while `gemini-4-hydrogen` was refused for quota on the same free key) with a fixed system prompt and JSON output, then Tapra text-to-speech with an allowed emotion and voice tags; the phone plays the reply.
 - **The boundary:** `policy.Gate` follows the DMS states and is open only in MONITORING and DEGRADED. Leaving them cancels a turn in flight, forgets the conversation and its audio; the phone also throws away a recording and never plays a late answer. The assistant has no path to the DMS: it cannot send evidence, cancel or delay a stop.
 - **Never generated:** feeling unwell or asking for a call gives the recorded line L50, asking to stop the car L54, "I'm OK" without an alert L55. Unwell words are matched on the laptop before Gemini is called. Gemini never sees the medical class.
@@ -431,8 +431,8 @@ Nothing blocks the build. Two practical items remain: the name of the test phone
 
 **Noticed while reading, outside this plan (follow-ups for the owners of that code)**
 
-- A repeated "I'm OK" tap can postpone a stop without limit: each tap returns to MONITORING and costs about 1 s before the next alert. The 60 s budget proposed here for voice could apply to taps too.
-- The state message is longer for `C3_UNCERTAIN` than for the other two classes, so the size of the encrypted message at STOPPED may distinguish them to someone watching the local network.
+- Fixed 13 December: taps and voice share one budget of two accepted answers per 120 s; after that only braking or steering cancels.
+- Fixed 13 December: state frames are padded to a fixed length, so their size no longer reveals the class.
 
 ## 13. Sources
 

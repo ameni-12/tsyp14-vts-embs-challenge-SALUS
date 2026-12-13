@@ -12,6 +12,7 @@ import json
 import os
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 import httpx
 
@@ -35,8 +36,26 @@ RETRY_WAIT_S = (0.5, 1.5, 3.0, 6.0)
 USER_AGENT = "salus-assistant/1"
 
 
+KEYS_FILE_NAME = "assistant.env"  # in the state directory, mode 600, never in the project
+_KEY_NAMES = ("TAPRA_API_KEY", "GEMINI_API_KEY")
+
+
 class ServiceError(Exception):
     """A paid service failed or answered something unusable."""
+
+
+def _read_keys_file(path: Path) -> dict[str, str]:
+    """NAME=value lines (an optional `export`, optional quotes, # comments)."""
+    if path.stat().st_mode & 0o077:
+        raise SystemExit(f"{path} can be read by other users: run  chmod 600 {path}")
+    found: dict[str, str] = {}
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, _, value = line.removeprefix("export ").partition("=")
+        found[name.strip()] = value.strip().strip("'\"")
+    return found
 
 
 def _message(response: httpx.Response) -> str:
@@ -112,6 +131,23 @@ class Keys:
                              "(export it; never write it into a file of the project)")
         return cls(env["TAPRA_API_KEY"], env["GEMINI_API_KEY"],
                    env.get("SALUS_GEMINI_MODEL") or DEFAULT_GEMINI_MODEL)
+
+    @classmethod
+    def load(cls, env: dict | None = None, path: Path | None = None) -> Keys | None:
+        """The keys from the shell, else from the owner-only KEYS_FILE_NAME in the state
+        directory (outside the project). None when either key is missing: the DMS then runs
+        without the assistant. A file that others can read is refused, naming no key."""
+        env = os.environ if env is None else env
+        found = {n: env[n] for n in (*_KEY_NAMES, "SALUS_GEMINI_MODEL") if env.get(n)}
+        if not all(n in found for n in _KEY_NAMES):
+            if path is None:
+                from salus.protocol.keys import state_dir  # avoids an import cycle
+                path = state_dir() / KEYS_FILE_NAME
+            found = _read_keys_file(path) if path.is_file() else {}
+        if not all(found.get(n) for n in _KEY_NAMES):
+            return None
+        return cls(found["TAPRA_API_KEY"], found["GEMINI_API_KEY"],
+                   found.get("SALUS_GEMINI_MODEL") or DEFAULT_GEMINI_MODEL)
 
     def __repr__(self) -> str:  # never print a key, even in a traceback
         return f"Keys(gemini_model={self.gemini_model!r})"

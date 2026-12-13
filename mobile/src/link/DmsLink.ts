@@ -60,6 +60,7 @@ export interface DmsReport {
   firstAid: FirstAidKind | null;
   lostSensor: string | null;
   code: number | null; // the digit to say for this challenge, if the laptop drew one
+  answer: boolean; // false once the laptop refuses answers from the phone (budget spent)
   since: number; // clock value when this state was received
   timed: boolean; // true only if the state was seen to begin (not replayed, not after a gap)
 }
@@ -264,6 +265,7 @@ export class DmsLink {
         firstAid: message.firstAid,
         lostSensor: message.lostSensor,
         code: message.code,
+        answer: message.answer,
         since: same ? previous.since : now,
         timed: same ? previous.timed : !first && !afterGap,
       },

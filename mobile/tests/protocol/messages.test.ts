@@ -31,7 +31,7 @@ describe('parseServerFrame: frames the laptop sends', () => {
     const result = parseServerFrame(state({ state: name }));
     expect(result).toEqual({
       kind: 'ok',
-      message: { type: 'state', state: name, challengeId: null, firstAid: null, lostSensor: null, code: null },
+      message: { type: 'state', state: name, challengeId: null, firstAid: null, lostSensor: null, code: null, answer: true },
     });
   });
 
@@ -52,6 +52,20 @@ describe('parseServerFrame: frames the laptop sends', () => {
     expect(result).toMatchObject({ kind: 'ok', message: { firstAid: 'C2_SEIZURE' } });
   });
 
+  test('says when the phone may no longer answer (the laptop answer budget is spent)', () => {
+    const result = parseServerFrame(state({ state: 'ALERT', challenge_id: 3, answer: false }));
+    expect(result).toMatchObject({ kind: 'ok', message: { answer: false } });
+  });
+
+  test('ignores the padding that keeps every state frame the same length', () => {
+    const result = parseServerFrame(state({ state: 'STOPPED', first_aid: 'C1_CARDIAC', pad: '   ' }));
+    expect(result.kind).toBe('ok');
+  });
+
+  test.each([0, 'no', null])('refuses an answer flag of %p', (answer) => {
+    expect(parseServerFrame(state({ state: 'ALERT', challenge_id: 3, answer })).kind).toBe('invalid');
+  });
+
   test('carries the code digit of a challenge', () => {
     const result = parseServerFrame(state({ state: 'ALERT', challenge_id: 3, code: 7 }));
     expect(result).toMatchObject({ kind: 'ok', message: { challengeId: 3, code: 7 } });
@@ -70,7 +84,7 @@ describe('parseServerFrame: frames the laptop sends', () => {
     const result = parseServerFrame('{"type":"state","state":"SUSPECT"}');
     expect(result).toEqual({
       kind: 'ok',
-      message: { type: 'state', state: 'SUSPECT', challengeId: null, firstAid: null, lostSensor: null, code: null },
+      message: { type: 'state', state: 'SUSPECT', challengeId: null, firstAid: null, lostSensor: null, code: null, answer: true },
     });
   });
 
@@ -78,7 +92,7 @@ describe('parseServerFrame: frames the laptop sends', () => {
     const result = parseServerFrame(state({ extra: 'x', __proto__x: 1 }));
     expect(result).toEqual({
       kind: 'ok',
-      message: { type: 'state', state: 'MONITORING', challengeId: null, firstAid: null, lostSensor: null, code: null },
+      message: { type: 'state', state: 'MONITORING', challengeId: null, firstAid: null, lostSensor: null, code: null, answer: true },
     });
   });
 });

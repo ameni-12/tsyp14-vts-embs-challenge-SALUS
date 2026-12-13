@@ -228,8 +228,14 @@ function showState(message) {
     showPanel("alert", "alert");
     $("alert-title").textContent = name === "ALERT" ? "ARE YOU OK?" : "TAP NOW OR THE CAR STOPS";
     const answered = state.answered !== null && state.answered === state.challenge;
-    $("ok").hidden = answered;
+    // answer === false: the phone has cancelled too many alerts in a row; the laptop refuses
+    // its answers and only braking or steering cancels.
+    const blocked = message.answer === false && !answered;
+    $("ok").hidden = answered || blocked;
     $("ok-sent").hidden = !answered;
+    $("alert-text").textContent = blocked
+      ? "To cancel, brake or steer. The phone can no longer cancel alerts for now."
+      : "Tap the button below.";
     if (changed && !answered) {
       startAlarm();
       startVibration();

@@ -90,3 +90,19 @@ def test_poor_window_only_lowers_trust_never_the_score(models):
     assert trusted.sqi > 0.0
     assert doubted.score == trusted.score
     assert doubted.sqi == pytest.approx(ppg.POOR_WINDOW_TRUST * trusted.sqi)
+
+
+@pytest.mark.parametrize("fs", [25.0, 30.0, 50.0])
+def test_a_steady_pulse_is_regular_at_any_sample_rate(fs):
+    """The pulse board sends 25 Hz: resampling must not turn the baseline into edge spikes."""
+    from salus.sensors import synth
+    from salus.sensors.ppg_models import default_models
+
+    red = np.asarray(synth.ppg_normal(30.0, bpm=78.0, fs=fs, seed=7).channels["red"])
+    a = default_models().assess(red[int(10 * fs):int(20 * fs)], fs)
+    assert a is not None and a.good and a.p_irregular < 0.5
+
+
+def test_an_irregular_pulse_still_reads_irregular_at_the_boards_rate(models):
+    a = models.assess(_camera(_pulse(25.0, jitter=0.35, seed=3)), 25.0)
+    assert a.good and a.p_irregular > 0.8

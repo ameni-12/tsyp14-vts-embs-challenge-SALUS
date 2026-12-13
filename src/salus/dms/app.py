@@ -27,7 +27,7 @@ from salus.protocol import keys
 from salus.protocol.ids import STATUS_PERIOD_S, EventClass, SystemState
 from salus.protocol.interfaces import HmiEvent, HmiSink, SensorAdapter
 from salus.protocol.messages import DmsStatus, VehState
-from salus.protocol.sealed import NOT_MEASURED, EmergencyInfo
+from salus.protocol.sealed import NOT_MEASURED, EcgRhythm, EmergencyInfo
 from salus.sensors.readings import Readings
 
 # ALERT and VERIFICATION are held this much longer than the protocol asks, so that the ECU,
@@ -128,7 +128,8 @@ class DmsApp:
     def _vitals(self) -> dict:
         """The live readings at the stop, in the report's units (see protocol/sealed.py)."""
         snap = self._readings.snapshot() if self._readings is not None else {}
-        pulse, ecg = snap.get("pulse", {}), snap.get("ecg", {})
+        pulse, ecg, breathing = snap.get("pulse", {}), snap.get("ecg", {}), snap.get("breathing", {})
+        rhythm = ecg.get("rhythm")
 
         def byte(value, missing):
             return missing if value is None else int(min(254, max(0, round(value))))
@@ -137,6 +138,9 @@ class DmsApp:
                 "pulse_irregular_pct": byte(pulse.get("irregular_pct"), NOT_MEASURED),
                 "ecg_bpm": byte(ecg.get("hr_bpm"), 0),
                 "ecg_ventricular_pct": byte(ecg.get("ventricular_pct"), NOT_MEASURED),
+                "ecg_rhythm": EcgRhythm[rhythm] if rhythm in EcgRhythm.__members__
+                else EcgRhythm.NOT_MEASURED,
+                "breaths_per_min": byte(breathing.get("rate_bpm"), NOT_MEASURED),
                 "vitals_simulated": any(v.get("source") == "simulated" for v in snap.values())}
 
     async def _control(self) -> None:

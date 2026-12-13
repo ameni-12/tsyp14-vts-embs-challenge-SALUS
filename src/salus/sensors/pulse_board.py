@@ -40,9 +40,10 @@ from salus.boards.link import (
     SerialPort,
     sensor_key_check,
 )
-from salus.protocol.interfaces import Evidence, EvidenceSink, SampleBatch
-from salus.sensors.adapters import EVIDENCE_PERIOD_S
+from salus.protocol.interfaces import Evidence, EvidenceSink, SampleBatch, SampleSink
+from salus.sensors.adapters import EVIDENCE_PERIOD_S, report_pulse
 from salus.sensors.ppg import MIN_FS_HZ, PpgProcessor
+from salus.sensors.readings import Readings
 
 log = logging.getLogger(__name__)
 
@@ -69,7 +70,9 @@ class PulseBoard:
     def __init__(self, open_port: Callable[[], SerialPort], key: bytes, *,
                  full_scale: float = FULL_SCALE, channel: str = "ir",
                  period_s: float = EVIDENCE_PERIOD_S, poll_s: float = POLL_S,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 clock: Callable[[], float] = time.monotonic,
+                 readings: Readings | None = None, label: str = "board",
+                 tap: SampleSink | None = None) -> None:
         if len(key) != SENSOR_KEY_LEN:
             raise ValueError(f"the sensor key is {SENSOR_KEY_LEN} bytes")
         if not full_scale > 0 or channel not in CHANNELS or not period_s > 0 or not poll_s > 0:
@@ -82,6 +85,8 @@ class PulseBoard:
         self._at = CHANNELS.index(channel) * 3
         self.period_s, self.poll_s = period_s, poll_s
         self._clock = clock
+        self._readings, self.label = readings, label
+        self._tap = tap  # gets every accepted batch (recording for calibration)
         self._ppg = PpgProcessor(SOURCE)
         self._port: SerialPort | None = None
         self._decoder = Decoder()
@@ -98,7 +103,10 @@ class PulseBoard:
         return self._ppg.last_hr_bpm
 
     def evaluate(self, now: float) -> Evidence:
-        return self._ppg.evaluate(now)
+        pulse = self._ppg.evaluate(now)
+        if self._readings is not None:
+            report_pulse(self._readings, self.label, self._ppg, pulse)
+        return pulse
 
     async def run(self, sink: EvidenceSink) -> None:
         next_emit = self._clock()
@@ -210,7 +218,10 @@ class PulseBoard:
         values = tuple(
             min(255.0, self._scale * int.from_bytes(data[i:i + 3], "big"))
             for i in range(_HEADER + self._at, len(data), _SAMPLE))
-        self._ppg.push(SampleBatch("ppg", fs, now - n / fs, {"red": values}))
+        batch = SampleBatch("ppg", fs, now - n / fs, {"red": values})
+        if self._tap is not None:
+            self._tap.put_samples(batch)
+        self._ppg.push(batch)
 
     def _set_problem(self, problem: str | None) -> None:
         if problem is not None and problem != self.problem:

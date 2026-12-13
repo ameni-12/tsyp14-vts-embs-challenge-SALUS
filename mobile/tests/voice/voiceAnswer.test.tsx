@@ -1,7 +1,7 @@
 // Answering an alert by saying the code digit: the strict word reader, the link's limits, and
 // the voice agent listening only inside an alert, after its own prompt, when switched on.
 
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 
 import { DmsLink } from '../../src/link/DmsLink';
 import { LinkProvider } from '../../src/link/LinkContext';
@@ -62,6 +62,10 @@ class FakeVoice implements VoiceOut {
 class FakeListener implements DigitListener {
   readonly available = true;
   calls = 0;
+  canEnable = true; // false: no offline Arabic or French on this phone
+  async enable(): Promise<boolean> {
+    return this.canEnable;
+  }
   cancelled = 0;
   private resolve: ((heard: Heard | null) => void) | null = null;
   listen(): Promise<Heard | null> {
@@ -127,8 +131,9 @@ async function alertWithCode(code: number, challenge = 4) {
   await laptop(() => socket.receive(stateFrame('ALERT', { challenge_id: challenge, code })));
 }
 
-test('off by default: the alert asks for a tap and nothing listens', async () => {
+test('a phone that cannot recognise on-device: the alert asks for a tap and nothing listens', async () => {
   const listener = new FakeListener();
+  listener.canEnable = false;
   const voice = await show(listener);
   await alertWithCode(5);
   await act(async () => jest.advanceTimersByTime(LISTEN_AFTER_MS + 10));
@@ -136,10 +141,9 @@ test('off by default: the alert asks for a tap and nothing listens', async () =>
   expect(listener.calls).toBe(0);
 });
 
-test('switched on: asks for the digit, listens after the prompt, sends what was heard', async () => {
+test('on by itself: asks for the digit, listens after the prompt, sends what was heard', async () => {
   const listener = new FakeListener();
   const voice = await show(listener);
-  await fireEvent.press(screen.getByText('Voice answer off'));
   await alertWithCode(5);
   expect(voice.said).toContain('L10_5');
   await act(async () => jest.advanceTimersByTime(LISTEN_AFTER_MS - 10));
@@ -153,7 +157,6 @@ test('switched on: asks for the digit, listens after the prompt, sends what was 
 test('a sentence or a groan sends nothing and the screen says to tap', async () => {
   const listener = new FakeListener();
   await show(listener);
-  await fireEvent.press(screen.getByText('Voice answer off'));
   await alertWithCode(5);
   await act(async () => jest.advanceTimersByTime(LISTEN_AFTER_MS + 10));
   await act(async () => listener.hear({ text: 'aaah', confidence: 0.95 }));
@@ -164,7 +167,6 @@ test('a sentence or a groan sends nothing and the screen says to tap', async () 
 test('the alert ends before the word arrives: listening stops and nothing is sent', async () => {
   const listener = new FakeListener();
   await show(listener);
-  await fireEvent.press(screen.getByText('Voice answer off'));
   await alertWithCode(5);
   await act(async () => jest.advanceTimersByTime(LISTEN_AFTER_MS + 10));
   await laptop(() => socket.receive(stateFrame('DECELERATING', { challenge_id: 4 })));
@@ -184,7 +186,7 @@ test('the link sends at most two spoken answers per challenge, and none outside 
   expect(link.respondByVoice(6)).toBe(true); // a new challenge, new tries
 });
 
-test('a build with no recogniser shows no voice-answer switch', async () => {
+test('there is no voice-answer switch to press: it is automatic', async () => {
   await render(
     <LinkProvider link={link}>
       <VoiceAgent voice={new FakeVoice()} arabic={{}} />

@@ -12,6 +12,8 @@ export interface VoiceOut {
   /** Plays the assistant's reply from the laptop. Any later say() cuts it off. */
   playUrl(url: string, headers: Record<string, string>): boolean;
   stop(): void;
+  /** True while a clip or a reply is playing (hands-free talk does not listen meanwhile). */
+  isPlaying?(): boolean;
   release(): void;
 }
 
@@ -67,6 +69,13 @@ export function createVoiceOut(clips: ClipMap = CLIPS): VoiceOut {
     },
     playUrl(url, headers) {
       return start({ uri: url, headers });
+    },
+    isPlaying() {
+      try {
+        return player?.playing === true;
+      } catch {
+        return false;
+      }
     },
     stop() {
       try {

@@ -81,3 +81,16 @@ def test_vitals_travel_in_the_report_and_default_to_not_measured():
 def test_vitals_out_of_range_are_refused():
     with pytest.raises(ValueError):
         seal(KEY, EmergencyInfo(**{**INFO.__dict__, "pulse_bpm": 300}))
+
+
+def test_ecg_rhythm_and_breathing_travel_in_the_report_and_default_to_not_measured():
+    from salus.protocol.sealed import NOT_MEASURED, EcgRhythm
+
+    plain = open_sealed(KEY, seal(KEY, INFO))
+    assert (plain.ecg_rhythm, plain.breaths_per_min) == (EcgRhythm.NOT_MEASURED, NOT_MEASURED)
+    stopped = open_sealed(KEY, seal(KEY, EmergencyInfo(**{**INFO.__dict__, "breaths_per_min": 0})))
+    assert stopped.breaths_per_min == 0  # 0 is "no breathing", not "not measured"
+    extra = {"ecg_rhythm": EcgRhythm.NO_BEATS, "breaths_per_min": 14}
+    out = open_sealed(KEY, seal(KEY, EmergencyInfo(**{**INFO.__dict__, **extra})))
+    assert (out.ecg_rhythm, out.breaths_per_min) == (EcgRhythm.NO_BEATS, 14)
+    assert len(seal(KEY, EmergencyInfo(**{**INFO.__dict__, **extra}))) == SEALED_LEN

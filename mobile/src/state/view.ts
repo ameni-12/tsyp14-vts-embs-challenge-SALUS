@@ -95,6 +95,16 @@ export function driveView(snapshot: LinkSnapshot, now: number): DriveView {
       const first = dms.state === 'ALERT';
       const answered = dms.challengeId !== null && answeredChallengeId === dms.challengeId;
       const total = first ? ALERT_MS : VERIFICATION_MS;
+      if (!dms.answer && !answered) {
+        // The phone has cancelled too many alerts in a row; the laptop refuses its answers.
+        return {
+          ...view,
+          panel: 'alert',
+          title: first ? 'ARE YOU OK?' : 'BRAKE OR STEER NOW OR THE CAR STOPS',
+          detail: 'To cancel, brake or steer. The phone can no longer cancel alerts for now.',
+          countdownMs: dms.timed ? Math.max(0, total - (now - dms.since)) : null,
+        };
+      }
       return {
         ...view,
         panel: 'alert',
@@ -184,4 +194,19 @@ export function homeView(snapshot: LinkSnapshot): HomeView {
     signalQuality: null,
     hint: hintFor(snapshot),
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+
+const URGENT_STATES: ReadonlySet<DmsState> = new Set([
+  'ALERT',
+  'VERIFICATION',
+  'MRM_REQUESTED',
+  'DECELERATING',
+  'STOPPED',
+]);
+
+/** A live alert or stop: driving mode must be on screen, above any guide or preview. */
+export function isUrgent(snapshot: LinkSnapshot): boolean {
+  return snapshot.status === 'live' && snapshot.dms !== null && URGENT_STATES.has(snapshot.dms.state);
 }

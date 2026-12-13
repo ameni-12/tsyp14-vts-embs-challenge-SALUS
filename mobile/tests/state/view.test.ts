@@ -9,6 +9,7 @@ const report = (state: DmsState, extra: Partial<DmsReport> = {}): DmsReport => (
   firstAid: null,
   lostSensor: null,
   code: null,
+  answer: true,
   since: 10_000,
   timed: true,
   ...extra,
@@ -95,6 +96,12 @@ describe('driving mode: each DMS state while the link is live', () => {
       10_000,
     );
     expect(view).toMatchObject({ canRespond: true, responseSent: false });
+  });
+
+  test('past the answer budget, the button gives way to "brake or steer"', () => {
+    const view = driveView(snap('live', report('ALERT', { challengeId: 6, answer: false })), 10_000);
+    expect(view).toMatchObject({ panel: 'alert', canRespond: false, responseSent: false });
+    expect(view.detail).toContain('brake or steer');
   });
 
   test('an alert without a challenge id cannot be answered', () => {

@@ -4,12 +4,14 @@
 
 import { useNavigation } from '@react-navigation/native';
 import { useEffect } from 'react';
-import { Button, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
+import { StyleSheet, Vibration, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useLink, useLinkClock, useLinkSnapshot } from '../link/LinkContext';
-import { AID_SOURCE } from '../state/firstAid';
 import { driveView } from '../state/view';
+import { BigButton } from '../ui/Card';
+import { DrivePanel } from '../ui/DrivePanel';
+import { colors, space } from '../ui/theme';
 import { VoiceAgent } from '../voice/VoiceAgent';
 
 const BUZZ = [0, 500, 200, 500, 200, 500, 800]; // repeats until answered or the alert ends
@@ -21,7 +23,8 @@ export function DrivingScreen() {
   const alerting = snapshot.status === 'live' && driveView(snapshot, 0).panel === 'alert';
   const view = driveView(snapshot, useLinkClock(alerting));
 
-  const buzzing = view.canRespond;
+  // Buzz through the whole alert until answered, also when only braking or steering can cancel.
+  const buzzing = view.panel === 'alert' && !view.responseSent;
   useEffect(() => {
     if (!buzzing) return undefined;
     Vibration.vibrate(BUZZ, true);
@@ -30,60 +33,19 @@ export function DrivingScreen() {
 
   return (
     <SafeAreaView style={styles.page}>
-      {view.banner !== null && <Text style={styles.banner}>{view.banner}</Text>}
+      <DrivePanel view={view} onRespond={() => link.respond()} />
 
-      <ScrollView contentContainerStyle={styles.main}>
-        <Text style={styles.title}>{view.title}</Text>
-        {view.detail !== null && <Text style={styles.detail}>{view.detail}</Text>}
-        {view.countdownMs !== null && (
-          <Text style={styles.countdown}>{(view.countdownMs / 1000).toFixed(1)} s</Text>
-        )}
-        {view.canRespond && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="I'm OK"
-            onPress={() => link.respond()}
-            style={styles.ok}
-          >
-            <Text style={styles.okText}>I'M OK</Text>
-          </Pressable>
-        )}
-        {view.responseSent && <Text style={styles.detail}>Answer sent to the laptop</Text>}
-        {view.firstAid !== null && (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{view.firstAid.title}</Text>
-            {view.firstAid.steps.map((step, index) => (
-              <Text key={step} style={styles.step}>
-                {index + 1}. {step}
-              </Text>
-            ))}
-            <Text style={styles.source}>{AID_SOURCE}</Text>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* The SALUS voice: says one recorded line per state change (Tunisian first). It only
-          plays bundled clips: no microphone, no network, and the alert works without it. */}
+      {/* The SALUS voice: one recorded line per state change (Tunisian first), and hands-free
+          talk with the laptop's assistant during normal driving. The alert works without it. */}
       <View testID="voice-agent-slot">
         <VoiceAgent />
       </View>
 
-      <Button title="Exit driving mode" onPress={() => navigation.navigate('Home' as never)} />
+      <BigButton title="Exit driving mode" tone="plain" onPress={() => navigation.navigate('Home' as never)} />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, padding: 16, gap: 12 },
-  banner: { backgroundColor: '#b91c1c', color: '#ffffff', fontSize: 18, fontWeight: 'bold', padding: 12 },
-  main: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  title: { fontSize: 32, fontWeight: 'bold', textAlign: 'center' },
-  detail: { fontSize: 18, textAlign: 'center' },
-  countdown: { fontSize: 48, fontWeight: 'bold' },
-  ok: { backgroundColor: '#15803d', paddingVertical: 32, paddingHorizontal: 48, borderRadius: 16 },
-  okText: { color: '#ffffff', fontSize: 40, fontWeight: 'bold' },
-  card: { alignSelf: 'stretch', gap: 8 },
-  cardTitle: { fontSize: 22, fontWeight: 'bold' },
-  step: { fontSize: 18 },
-  source: { fontSize: 12, color: '#555555' },
+  page: { flex: 1, padding: space.l, gap: space.m, backgroundColor: colors.background },
 });

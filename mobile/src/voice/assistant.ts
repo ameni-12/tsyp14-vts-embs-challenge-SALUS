@@ -100,3 +100,25 @@ export async function sendTurn(
 export const audioHeaders = (endpoint: Endpoint): Record<string, string> => ({
   Authorization: `Bearer ${endpoint.token}`,
 });
+
+export type AssistantStatus = 'open' | 'closed' | 'missing' | 'refused';
+
+/**
+ * Is the laptop's assistant running? 'missing' when nothing answers on its port (it starts only
+ * when the laptop has its keys), so the phone says so instead of listening for nothing.
+ */
+export async function checkAssistant(endpoint: Endpoint, fetchImpl: FetchLike): Promise<AssistantStatus> {
+  try {
+    const response = await fetchImpl(`${endpoint.url}/assistant/status`, {
+      method: 'GET',
+      headers: audioHeaders(endpoint),
+    });
+    if (response.status === 401 || response.status === 403) return 'refused';
+    if (response.status !== 200) return 'missing';
+    const body = (await response.json()) as { open?: unknown } | null;
+    if (body === null || typeof body.open !== 'boolean') return 'missing';
+    return body.open ? 'open' : 'closed';
+  } catch {
+    return 'missing';
+  }
+}

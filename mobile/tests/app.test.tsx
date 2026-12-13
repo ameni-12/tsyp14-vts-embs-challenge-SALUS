@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import App from '../App';
 import { DmsLink } from '../src/link/DmsLink';
+import { markGuideSeen } from '../src/state/guide';
 import type { Pairing } from '../src/protocol/pairing';
 import { FakeSocket, stateFrame } from './protocol/fakeSocket';
 
@@ -43,6 +44,7 @@ async function connect(): Promise<FakeSocket> {
 }
 
 beforeEach(() => {
+  markGuideSeen(); // the first-run guide has its own tests (tests/screens.test.tsx)
   jest.useFakeTimers();
   sockets = [];
   link = new DmsLink({

@@ -187,3 +187,14 @@ def test_the_command_shows_what_a_board_says_about_itself(monkeypatch, capsys):
     assert run_cli(monkeypatch, bench, ["info", "--port", "/dev/ttyUSB0"]) == 0
     out = capsys.readouterr().out
     assert "ECU" in out and ecu_key_check(KEY).hex() in out and KEY.hex() not in out
+
+
+def test_the_test_cable_keeps_real_time_when_the_command_under_test_gets_a_fake_clock(
+        monkeypatch):
+    """run_cli gives the command a fake clock. The cable's own wait for bytes in flight must
+    not use it, or bench.sleep -> cable read -> wait -> bench.sleep recurses (seen in CI)."""
+    bench = Bench(key=KEY)
+    monkeypatch.setattr(cli.time, "sleep", bench.sleep)
+    monkeypatch.setattr(cli.time, "monotonic", lambda: bench.t)
+    bench.cable.to_near += 1  # a byte the kernel has not delivered yet
+    bench.sleep(0.1)  # must give up after the cable's real timeout, not recurse

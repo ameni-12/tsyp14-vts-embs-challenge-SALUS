@@ -1,7 +1,9 @@
 """Driver-facing webcam through OpenCV.
 
 Privacy: frames stay in memory, inside this module, for the time of one analysis. They are
-never written to disk, logged, encoded or sent anywhere; only FaceObservation features leave.
+never written to disk or logged; only FaceObservation features leave. One exception, only in
+demo mode and only when asked for: a `preview` callback (the demo console, salus.console) gets
+each frame to draw the analysis on it and show it on the laptop's own screen (127.0.0.1).
 
 Two analysers:
   HaarAnalyser        OpenCV's bundled Haar cascades (no download). Face presence, the face
@@ -13,6 +15,7 @@ Two analysers:
 
 import logging
 from collections import deque
+from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
@@ -55,6 +58,11 @@ class Analyser(Protocol):
     def close(self) -> None: ...
 
 
+Box = tuple[int, int, int, int]  # x, y, width, height in frame pixels
+# preview(frame, observation, evidence, face box or None): must not keep the frame
+Preview = Callable[[np.ndarray, FaceObservation, Evidence, "Box | None"], None]
+
+
 def _grey(frame: np.ndarray) -> np.ndarray:
     if not isinstance(frame, np.ndarray) or frame.ndim not in (2, 3) or frame.size == 0:
         raise ValueError("expected an image array")
@@ -93,6 +101,7 @@ class HaarAnalyser:
         self._eyes = _load_cascade(EYE_CASCADE)
         self._proxy = EyeProxy()
         self._eye_model = eye_model or (EyeModel.load() if use_eye_model else None)
+        self.last_box: Box | None = None  # the face found in the latest frame (for a preview)
 
     def __call__(self, frame: np.ndarray, t: float) -> FaceObservation:
         grey = _grey(frame)
@@ -102,9 +111,11 @@ class HaarAnalyser:
         small = cv2.equalizeHist(small)
         min_side = max(20, int(MIN_FACE_FRACTION * small.shape[1]))
         faces = self._face.detectMultiScale(small, 1.1, 5, minSize=(min_side, min_side))
+        self.last_box = None
         if len(faces) == 0:
             return FaceObservation(face=False, brightness=brightness)
         x, y, w, h = (int(v / scale) for v in max(faces, key=lambda f: f[2] * f[3]))
+        self.last_box = (x, y, w, h)
         return FaceObservation(
             face=True,
             brightness=brightness,
@@ -144,6 +155,7 @@ class LandmarkerAnalyser:
         )
         self._landmarker = vision.FaceLandmarker.create_from_options(options)
         self._last_ms = -1
+        self.last_box: Box | None = None
 
     def __call__(self, frame: np.ndarray, t: float) -> FaceObservation:
         import mediapipe as mp
@@ -157,11 +169,14 @@ class LandmarkerAnalyser:
         result = self._landmarker.detect_for_video(
             mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), stamp
         )
+        self.last_box = None
         if not result.face_landmarks:
             return FaceObservation(face=False, brightness=brightness)
         h, w = frame.shape[:2]
         # Normalised x, y; z uses the same scale as x. Convert to pixels so EAR is not skewed.
         lm = np.array([(p.x * w, p.y * h, p.z * w) for p in result.face_landmarks[0]])
+        lo, hi = lm[:, :2].min(axis=0), lm[:, :2].max(axis=0)
+        self.last_box = (int(lo[0]), int(lo[1]), int(hi[0] - lo[0]), int(hi[1] - lo[1]))
         return FaceObservation(
             face=True,
             brightness=brightness,
@@ -176,10 +191,12 @@ class LandmarkerAnalyser:
 class WebcamMonitor:
     """CameraMonitor for adapters.WebcamAdapter: one blocking frame read per step."""
 
-    def __init__(self, capture: Capture, analyser: Analyser, tracker: FaceTracker) -> None:
+    def __init__(self, capture: Capture, analyser: Analyser, tracker: FaceTracker,
+                 preview: Preview | None = None) -> None:
         self._cap = capture
         self._analyser = analyser
         self._tracker = tracker
+        self.preview = preview  # demo console only (see the module docstring)
 
     def step(self, now: float) -> Evidence:
         ok, frame = self._cap.read()
@@ -187,11 +204,17 @@ class WebcamMonitor:
             raise RuntimeError("webcam returned no frame")
         try:
             obs = self._analyser(frame, now)
+            evidence = self._tracker.update(now, obs)
+            if self.preview is not None:
+                try:
+                    self.preview(frame, obs, evidence, getattr(self._analyser, "last_box", None))
+                except Exception:
+                    log.exception("camera preview failed")
         except cv2.error as exc:
             raise RuntimeError(f"frame analysis failed: {exc}") from None
         finally:
             del frame  # the frame is not kept beyond this analysis
-        return self._tracker.update(now, obs)
+        return evidence
 
     def close(self) -> None:
         self._cap.release()
@@ -213,7 +236,8 @@ def open_capture(index: int | None = None) -> tuple[cv2.VideoCapture, int]:
     raise RuntimeError("no webcam delivered a frame")
 
 
-def open_monitor(index: int | None = None, model_path: str | Path | None = None) -> WebcamMonitor:
+def open_monitor(index: int | None = None, model_path: str | Path | None = None,
+                 preview: Preview | None = None) -> WebcamMonitor:
     """Webcam monitor: MediaPipe landmarks if a model file is given, Haar cascades otherwise."""
     analyser: Analyser = LandmarkerAnalyser(model_path) if model_path else HaarAnalyser()
     try:
@@ -222,4 +246,4 @@ def open_monitor(index: int | None = None, model_path: str | Path | None = None)
         analyser.close()
         raise
     log.info("webcam %d opened with %s", i, type(analyser).__name__)
-    return WebcamMonitor(cap, analyser, FaceTracker())
+    return WebcamMonitor(cap, analyser, FaceTracker(), preview)

@@ -9,7 +9,7 @@ function snap(
   answeredChallengeId: number | null = null,
 ): LinkSnapshot {
   const dms: DmsReport | null = state === null ? null : {
-    state, challengeId: null, firstAid: null, lostSensor: null, code: null, since: 0, timed: true, ...extra,
+    state, challengeId: null, firstAid: null, lostSensor: null, code: null, answer: true, since: 0, timed: true, ...extra,
   };
   return { status, host: '192.168.1.20', dms, answeredChallengeId, rejectedFrames: 0, lastError: null };
 }

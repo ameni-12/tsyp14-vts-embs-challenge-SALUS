@@ -2,6 +2,8 @@
 
 PhoneSignals  is the SampleSink the phone page server feeds, and a SensorAdapter that emits
               CARDIAC (fingertip pulse) and MOTION (wheel) evidence about twice a second.
+WheelImu      is the motion sensor on the steering wheel (used when the phone sits on the
+              dashboard): a SampleSink for IMU batches and a SensorAdapter for MOTION evidence.
 WebcamAdapter runs a blocking camera monitor in a worker thread and emits its evidence
               about twice a second without blocking the event loop.
 
@@ -67,26 +69,72 @@ class PhoneSignals:
             return [pulse, motion]
 
     def _report(self, pulse: Evidence, motion: Evidence) -> None:
-        """Readings for the console, the assistant and the report (never for the fusion)."""
-        if pulse.sqi > 0.0:
-            lost = pulse.hint is Hint.PULSE_LOSS and pulse.score > 0.5
-            a = self._ppg.last_assessment
-            self._readings.update(
-                "pulse", self.label,
-                hr_bpm=None if lost else self._ppg.last_hr_bpm,
-                quality="no pulse" if lost else (None if a is None else ("good" if a.good else "poor")),
-                irregular_pct=None if lost or a is None or a.p_irregular is None
-                else round(100.0 * a.p_irregular),
-            )
-        if motion.sqi > 0.0:
-            state = {Hint.RHYTHMIC_MOTION: "shaking", Hint.COLLAPSE: "slumped"}.get(
-                motion.hint, "normal") if motion.score > 0.5 else "normal"
-            self._readings.update("motion", self.label, state=state)
+        report_pulse(self._readings, self.label, self._ppg, pulse)
+        report_motion(self._readings, self.label, motion)
 
     async def run(self, sink: EvidenceSink) -> None:
         while True:
             for evidence in self.evaluate(self._clock()):
                 sink.put(evidence)
+            await asyncio.sleep(self.period_s)
+
+
+def report_pulse(readings: Readings, label: str, ppg: PpgProcessor, pulse: Evidence) -> None:
+    """Pulse readings for the console, the assistant and the report (never for the fusion)."""
+    if pulse.sqi <= 0.0:
+        return
+    lost = pulse.hint is Hint.PULSE_LOSS and pulse.score > 0.5
+    a = ppg.last_assessment
+    readings.update(
+        "pulse", label,
+        hr_bpm=None if lost else ppg.last_hr_bpm,
+        quality="no pulse" if lost else (None if a is None else ("good" if a.good else "poor")),
+        irregular_pct=None if lost or a is None or a.p_irregular is None
+        else round(100.0 * a.p_irregular),
+    )
+
+
+def report_motion(readings: Readings, label: str, motion: Evidence) -> None:
+    if motion.sqi <= 0.0:
+        return
+    state = {Hint.RHYTHMIC_MOTION: "shaking", Hint.COLLAPSE: "slumped"}.get(
+        motion.hint, "normal") if motion.score > 0.5 else "normal"
+    readings.update("motion", label, state=state)
+
+
+class WheelImu:
+    """The motion sensor on the steering wheel: IMU batches in, MOTION evidence out."""
+
+    name = "wheel_imu"
+
+    def __init__(self, period_s: float = EVIDENCE_PERIOD_S,
+                 clock: Callable[[], float] = time.monotonic,
+                 readings: Readings | None = None, label: str = "board") -> None:
+        if not period_s > 0:
+            raise ValueError(f"period must be positive, got {period_s}")
+        self.period_s = period_s
+        self._clock = clock
+        self._readings = readings
+        self.label = label
+        self._motion = MotionProcessor(self.name)
+        self._lock = threading.Lock()
+
+    def put_samples(self, batch: SampleBatch) -> None:
+        if batch.kind != "imu":
+            raise ValueError("the wheel sensor takes IMU batches only")
+        with self._lock:
+            self._motion.push(batch)
+
+    def evaluate(self, now: float) -> Evidence:
+        with self._lock:
+            motion = self._motion.evaluate(now)
+        if self._readings is not None:
+            report_motion(self._readings, self.label, motion)
+        return motion
+
+    async def run(self, sink: EvidenceSink) -> None:
+        while True:
+            sink.put(self.evaluate(self._clock()))
             await asyncio.sleep(self.period_s)
 
 

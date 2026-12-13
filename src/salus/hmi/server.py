@@ -9,6 +9,15 @@ A spoken answer (voice_response) counts as the same "I'm OK" only if it names th
 laptop drew for this challenge, within two tries per challenge and one accepted voice answer per
 60 s (docs/voice-agent-plan.md 3.2, rules a to d). The phone recognises the digit; it is trusted
 no more than for a tap, and the code protects only against a voice that is not the driver's.
+
+Taps and spoken answers share one budget: at most PHONE_ANSWERS_PER_WINDOW alerts cancelled from
+the phone per PHONE_ANSWER_WINDOW_S. Without it, tapping "I'm OK" again and again would postpone
+a stop for ever (each tap returns to MONITORING, and the next alert follows about 1 s later).
+Past the budget the state frame says "answer": false and the phone tells the driver to brake or
+steer: driving inputs always cancel, and are never budgeted.
+
+Every state frame is padded to STATE_FRAME_CHARS, so its length inside TLS does not tell a
+cardiac stop from a seizure or an uncertain one (the first-aid names differ in length).
 """
 
 import asyncio
@@ -17,7 +26,8 @@ import ipaddress
 import json
 import logging
 import secrets
-from collections import Counter
+import time
+from collections import Counter, deque
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -63,6 +73,9 @@ CHALLENGE_STATES = frozenset({SystemState.ALERT, SystemState.VERIFICATION})
 CODE_DIGITS = (2, 3, 4, 5, 6, 7, 8, 9)  # 0 and 1 sound like other words in Tunisian and French
 VOICE_TRIES_PER_CHALLENGE = 2  # so the digit cannot be found by trying all eight
 VOICE_GAP_S = 60.0  # at most one alert cancelled by voice per minute
+PHONE_ANSWERS_PER_WINDOW = 2  # alerts the phone may cancel (tap or voice) per window
+PHONE_ANSWER_WINDOW_S = 120.0
+STATE_FRAME_CHARS = 256  # every state frame is padded to exactly this many characters
 
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
@@ -109,21 +122,31 @@ class _Bucket:
         return False
 
 
-def event_message(event: HmiEvent, code: int | None = None) -> dict:
-    return {
+def event_message(event: HmiEvent, code: int | None = None, answer: bool = True) -> dict:
+    """The state frame, padded so that json.dumps of it is exactly STATE_FRAME_CHARS long."""
+    message = {
         "type": "state",
         "state": event.state.name,
         "challenge_id": event.challenge_id,
         "first_aid": event.first_aid.name if event.first_aid is not None else None,
         "lost_sensor": event.lost_sensor,
         "code": code,
+        "answer": answer,
+        "pad": "",
     }
+    short = STATE_FRAME_CHARS - len(json.dumps(message))
+    if short < 0:
+        raise ValueError("state frame longer than STATE_FRAME_CHARS")
+    message["pad"] = " " * short
+    return message
 
 
 class PhoneHmi:
     """HmiSink that forwards events to the paired phone. Safe to call from any event loop."""
 
-    def __init__(self, draw: Callable[[], int] | None = None) -> None:
+    def __init__(self, draw: Callable[[], int] | None = None,
+                 clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock
         self._last: dict | None = None
         self._queue: asyncio.Queue | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
@@ -133,6 +156,16 @@ class PhoneHmi:
         self.code: int | None = None
         self._voice_tries = 0
         self._last_voice_accept: float | None = None
+        self._accepted: deque[float] = deque()  # times of answers taken, tap or voice
+
+    @property
+    def last_message(self) -> dict | None:
+        return self._last
+
+    def _budget_left(self, now: float) -> bool:
+        while self._accepted and now - self._accepted[0] >= PHONE_ANSWER_WINDOW_S:
+            self._accepted.popleft()
+        return len(self._accepted) < PHONE_ANSWERS_PER_WINDOW
 
     @property
     def connected(self) -> bool:
@@ -148,7 +181,8 @@ class PhoneHmi:
         else:
             self.challenge_id = None
             self.code = None
-        message = event_message(event, self.code)
+        answer = self._budget_left(self._clock())
+        message = event_message(event, self.code if answer else None, answer)
         self._last = message
         loop, queue = self._loop, self._queue
         if loop is None or queue is None:
@@ -158,13 +192,14 @@ class PhoneHmi:
         except RuntimeError:  # the server loop has closed
             pass
 
-    def take_response(self, challenge_id: int) -> bool:
-        """True once for the current challenge; False if stale, absent or already answered."""
+    def take_response(self, challenge_id: int, now: float) -> bool:
+        """True once for the current challenge; False if stale, already answered or over budget."""
         if self.challenge_id is None or challenge_id != self.challenge_id:
             return False
-        if self._answered == challenge_id:
+        if self._answered == challenge_id or not self._budget_left(now):
             return False
         self._answered = challenge_id
+        self._accepted.append(now)
         return True
 
     def take_voice(self, challenge_id: int, digit: int, now: float) -> str | None:
@@ -173,6 +208,8 @@ class PhoneHmi:
             return "stale_challenge"
         if self._answered == challenge_id:
             return "stale_challenge"
+        if not self._budget_left(now):
+            return "answer_budget"
         if self._voice_tries >= VOICE_TRIES_PER_CHALLENGE:
             return "voice_tries"
         self._voice_tries += 1
@@ -182,6 +219,7 @@ class PhoneHmi:
             return "wrong_digit"
         self._answered = challenge_id
         self._last_voice_accept = now
+        self._accepted.append(now)
         return None
 
     @staticmethod
@@ -249,7 +287,7 @@ def create_app(
     token_bytes = token.encode()
     origins = set(allowed_origins) if allowed_origins is not None else None
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    app.state.hmi = hmi or PhoneHmi()
+    app.state.hmi = hmi or PhoneHmi(clock=clock)
     app.state.stats = stats = Stats()
     pending = {"n": 0}
     files = {name: (STATIC_DIR / name).read_bytes() for name in STATIC_FILES}
@@ -317,7 +355,7 @@ def create_app(
                                 channels)
                 )
             elif isinstance(message, schema.Response):
-                if not app.state.hmi.take_response(message.challenge_id):
+                if not app.state.hmi.take_response(message.challenge_id, now):
                     return reject("stale_challenge")
                 evidence_sink.put(
                     Evidence(Family.RESPONSIVENESS, "phone-button", now, score=0.0, sqi=1.0,

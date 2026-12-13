@@ -102,3 +102,79 @@ def test_a_nonsense_full_scale_is_refused_before_anything_opens():
         assert "full-scale" in str(exit_.code)
     else:
         raise AssertionError("started with a full scale of zero")
+
+
+def test_the_demo_runs_on_virtual_hardware_and_leaves_the_phone_to_talk():
+    args = build_parser().parse_args(["--demo", "cardiac", "--no-phone", "--no-webcam"])
+    system = build_system(args)
+    try:
+        names = [adapter.name for adapter in system.adapters]
+        assert names == ["pulse_board", "wheel_imu", "demo"]  # no phone sensor in the demo
+    finally:
+        system.close()
+
+
+
+def test_raw_samples_are_recorded_only_when_asked(tmp_path):
+    assert build_parser().parse_args([]).record is None
+    args = build_parser().parse_args(["--no-webcam", "--record", str(tmp_path / "rec")])
+    system = build_system(args)
+    try:
+        assert system.recorder is not None and system.recorder.directory == tmp_path / "rec"
+    finally:
+        system.close()
+
+
+def test_the_demo_start_line_names_an_event_only_when_the_story_has_one(capsys):
+    for story, expected, absent in (("normal", "no event", "event at"),
+                                    ("seizure", "event at 25 s", "no event")):
+        args = build_parser().parse_args(
+            ["--demo", story, "--no-phone", "--no-webcam", "--demo-event-at", "25"])
+        build_system(args).close()
+        line = capsys.readouterr().out
+        assert expected in line and absent not in line
+
+
+def _keys_file():
+    import os
+
+    from salus.assistant.clients import KEYS_FILE_NAME
+    from salus.protocol.keys import state_dir
+
+    path = state_dir() / KEYS_FILE_NAME
+    path.write_text("TAPRA_API_KEY=t-key\nGEMINI_API_KEY=g-key\n")
+    os.chmod(path, 0o600)
+
+
+def test_the_assistant_starts_by_itself_when_its_keys_are_found():
+    _keys_file()
+    system = build_system(build_parser().parse_args(["--no-webcam", "--port", "8444"]))
+    try:
+        assert system.assistant_app is not None
+    finally:
+        system.close()
+
+
+def test_without_keys_the_dms_runs_and_says_how_to_add_them(capsys):
+    system = build_system(build_parser().parse_args(["--no-webcam", "--port", "8444"]))
+    try:
+        assert system.assistant_app is None
+        assert "spoken assistant off: no keys" in capsys.readouterr().out
+    finally:
+        system.close()
+
+
+def test_no_assistant_leaves_it_off_even_with_keys():
+    _keys_file()
+    system = build_system(build_parser().parse_args(["--no-webcam", "--no-assistant"]))
+    try:
+        assert system.assistant_app is None
+    finally:
+        system.close()
+
+
+def test_the_console_and_the_assistant_get_different_ports():
+    from salus.console.server import DEFAULT_CONSOLE_PORT
+    from salus.hmi.__main__ import DEFAULT_PORT
+
+    assert DEFAULT_CONSOLE_PORT not in (DEFAULT_PORT, DEFAULT_PORT + 1)

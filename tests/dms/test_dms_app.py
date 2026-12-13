@@ -331,6 +331,34 @@ def test_live_readings_are_copied_into_the_sealed_report(make_rig):
             info.vitals_simulated) == (0, 255, 0, 33, True)
 
 
+def test_ecg_rhythm_and_seat_belt_breathing_are_copied_into_the_sealed_report(make_rig):
+    from salus.protocol.sealed import EcgRhythm
+    from salus.sensors.readings import Readings
+
+    readings = Readings(lambda: 0.0)
+    readings.update("ecg", "simulated", hr_bpm=None, beats_30s=0, ventricular_pct=None,
+                    counts={}, rhythm="NO_BEATS")
+    readings.update("breathing", "simulated", rate_bpm=4.4)
+    rig = make_rig("cardiac", readings=readings)
+    rig.run_until(S.STOPPED)
+    info = open_sealed(psap_key(), rig.ecu.emergency[0])
+    assert (info.ecg_rhythm, info.breaths_per_min) == (EcgRhythm.NO_BEATS, 4)
+
+
+def test_stopped_breathing_is_reported_as_zero_and_a_missing_belt_as_not_measured(make_rig):
+    from salus.protocol.sealed import NOT_MEASURED
+    from salus.sensors.readings import Readings
+
+    readings = Readings(lambda: 0.0)
+    readings.update("breathing", "simulated", rate_bpm=0.0)
+    rig = make_rig("cardiac", readings=readings)
+    rig.run_until(S.STOPPED)
+    assert open_sealed(psap_key(), rig.ecu.emergency[0]).breaths_per_min == 0
+    rig = make_rig("cardiac", readings=Readings(lambda: 0.0))
+    rig.run_until(S.STOPPED)
+    assert open_sealed(psap_key(), rig.ecu.emergency[0]).breaths_per_min == NOT_MEASURED
+
+
 def test_without_readings_the_report_says_not_measured(make_rig):
     rig = make_rig("cardiac")
     rig.run_until(S.STOPPED)

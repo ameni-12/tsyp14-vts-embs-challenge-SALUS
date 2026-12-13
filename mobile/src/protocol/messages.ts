@@ -1,7 +1,10 @@
 // Messages of the phone link, as defined by the laptop in src/salus/hmi/server.py and
 // schema.py. The laptop sends three frames: {"type":"paired"}, {"type":"hb"} every 0.25 s, and
-// {"type":"state", state, challenge_id, first_aid, lost_sensor, code}. `code` is the digit the
-// driver may say to answer the current challenge (2 to 9; null outside a challenge). Everything that arrives is
+// {"type":"state", state, challenge_id, first_aid, lost_sensor, code, answer, pad}. `code` is the
+// digit the driver may say to answer the current challenge (2 to 9; null outside a challenge).
+// `answer` is false once the phone has used its answer budget (the laptop then refuses taps and
+// voice; only braking or steering cancels). `pad` is spaces that make every state frame the same
+// length, so that its size says nothing about the medical class; it is ignored. Everything that arrives is
 // checked here before any other code sees it; only the checked fields are copied out.
 
 export const DMS_STATES = [
@@ -32,6 +35,7 @@ export interface StateMessage {
   firstAid: FirstAidKind | null;
   lostSensor: string | null;
   code: number | null;
+  answer: boolean; // false: the phone may not answer this alert (budget spent)
 }
 export type ServerMessage = { type: 'paired' } | { type: 'hb' } | StateMessage;
 
@@ -72,9 +76,14 @@ function parseState(body: Record<string, unknown>): StateMessage | null {
     if (typeof code !== 'number' || !Number.isInteger(code) || code < 2 || code > 9) return null;
   }
 
+  const answer = body.answer ?? true; // absent in frames from older laptops
+  if (typeof answer !== 'boolean') return null;
+  if (body.answer === null) return null;
+
   return {
     type: 'state',
     state: state as DmsState,
+    answer,
     code: code as number | null,
     challengeId: challenge as number | null,
     firstAid: firstAid as FirstAidKind | null,

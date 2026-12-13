@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SALUS demo console</title>
+  <link rel="stylesheet" href="/static/console.css">
+  <script src="/static/console.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">SALUS</span>
+      <span class="subtitle">driver medical-emergency detection &middot; demo console</span>
+    </div>
+    <div class="state-pill" id="state-pill" data-state="NONE">
+      <span class="state-label">DMS state</span>
+      <span class="state-name" id="state-name">connecting&hellip;</span>
+    </div>
+    <div class="top-right">
+      <span class="tag" id="story-tag">story: &ndash;</span>
+      <span class="tag sim">readings simulated</span>
+      <a class="psap-link" id="psap-link" href="http://127.0.0.1:8443/" target="_blank"
+         rel="noopener noreferrer">Emergency centre &#8599;</a>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card camera">
+      <h2>Driver camera <small id="camera-note"></small></h2>
+      <div class="video-frame">
+        <img id="camera" alt="Live webcam with the face analysis drawn on it" hidden>
+        <div class="placeholder" id="camera-placeholder">
+          <strong>No webcam</strong>
+          <span id="camera-why">The demo runs with --no-webcam: the driver camera is simulated.</span>
+        </div>
+      </div>
+      <div class="chips" id="camera-chips"></div>
+    </section>
+
+    <section class="card controls">
+      <h2>Medical event <small>starts the moment you press</small></h2>
+      <div class="buttons">
+        <button class="big danger" data-story="cardiac">Cardiac arrest now</button>
+        <button class="big warn" data-story="seizure">Seizure now</button>
+        <button class="big calm" data-story="normal">Back to normal</button>
+      </div>
+      <p class="event-line" id="event-line">No event: ordinary driving.</p>
+
+      <h2>Car <small id="car-note">driver controls on 127.0.0.1:8442</small></h2>
+      <div class="car-row">
+        <div class="speed"><span id="speed">&ndash;</span><small>km/h</small></div>
+        <div class="car-flags" id="car-flags"></div>
+      </div>
+      <div class="buttons three">
+        <button class="mid" data-kmh="90">Drive 90 km/h</button>
+        <button class="mid" data-kmh="72">Drive 72 km/h</button>
+        <button class="mid outline" id="cancel-btn">Driver cancel</button>
+      </div>
+      <p class="hint">Set the speed before the event: a pedal change counts as the driver
+        responding. After STOPPED, restart <code>python -m salus.vehicle</code> to drive again.</p>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card timeline">
+      <h2>State timeline <small id="clock"></small></h2>
+      <ol class="steps" id="steps"></ol>
+      <ul class="log" id="log"></ul>
+    </section>
+
+    <section class="card readings">
+      <h2>Readings <small>simulated</small></h2>
+      <div class="tiles" id="tiles"></div>
+      <p class="readings-line" id="readings-line"></p>
+    </section>
+
+    <section class="card fusion">
+      <h2>Fusion <small id="decision"></small></h2>
+      <div class="bars" id="bars"></div>
+    </section>
+
+    <section class="card phone">
+      <h2>Phone (dashboard screen)</h2>
+      <p class="paired" id="paired">&ndash;</p>
+      <button class="mid outline" id="qr-btn">Show pairing QR</button>
+      <img id="qr" alt="Pairing QR code for the phone" hidden>
+      <p class="hint" id="qr-hint" hidden>The QR code carries the pairing token: hide it once
+        the phone is paired.</p>
+    </section>
+  </main>
+</body>
+</html>

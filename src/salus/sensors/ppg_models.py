@@ -87,7 +87,12 @@ class PulseModels:
         """Judge one 10 s window of a raw absorbance signal (falls at systole)."""
         if self.quality is None:
             return None
-        feats = pf.extract(pf.pulse_up(absorbance), fs)
+        # Remove the baseline first: resampling (any rate but 30 Hz) pads the edges with zeros,
+        # and a signal sitting at ~190 would get a huge step there that reads as an arrhythmia.
+        # Every feature ignores offset, so at 30 Hz this changes nothing. (Done here, not in
+        # ppg_features.py, whose fingerprint the trained models check.)
+        x = np.asarray(absorbance, dtype=float)
+        feats = pf.extract(pf.pulse_up(x - x.mean()), fs)
         if feats is None:
             return None
         p_good = pf.predict_proba(self.quality, feats)

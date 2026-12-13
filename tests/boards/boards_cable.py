@@ -4,6 +4,9 @@ The kernel moves bytes between the two ends of a pseudo-terminal a moment after 
 returns, so a test that writes and reads at once may find nothing there yet. settle() waits
 until everything written at either end can be read at the other, which lets tests step the
 two sides in turn without sleeping.
+
+The cable waits on its own references to the real clock: tests give the code under test a
+fake clock by patching the `time` module, and the cable must not wait on that one.
 """
 
 import fcntl
@@ -11,7 +14,8 @@ import os
 import pty
 import struct
 import termios
-import time
+from time import monotonic as _monotonic
+from time import sleep as _sleep
 
 from salus.boards.link import Decoder, SerialPort, encode
 
@@ -61,15 +65,15 @@ class Cable:
         self.write(encode(packet))
 
     def settle(self, timeout_s: float = 1.0) -> None:
-        deadline = time.monotonic() + timeout_s
-        while self.far >= 0 and time.monotonic() < deadline:
+        deadline = _monotonic() + timeout_s
+        while self.far >= 0 and _monotonic() < deadline:
             try:
                 if (_waiting(self._near) >= self.to_near - self.near_read
                         and _waiting(self.far) >= self.to_far - self.far_read):
                     return
             except OSError:
                 return
-            time.sleep(0.0002)
+            _sleep(0.0002)
 
     def read(self) -> bytes:
         self.settle()

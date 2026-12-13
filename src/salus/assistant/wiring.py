@@ -13,9 +13,10 @@ from salus.sensors.readings import Readings
 
 
 def build_assistant(token: str, clock: Callable[[], float], env: dict | None = None,
-                    readings: Readings | None = None) -> tuple[Gate, FastAPI]:
+                    readings: Readings | None = None,
+                    keys: Keys | None = None) -> tuple[Gate, FastAPI]:
     """The gate (add it to the HMI sinks so it follows the DMS state) and the app to serve."""
-    keys = Keys.from_env(env)
+    keys = keys or Keys.from_env(env)
     client = http_client()
     gate = Gate(clock, readings)
     app = create_assistant_app(gate, token, Tapra(keys.tapra, client),

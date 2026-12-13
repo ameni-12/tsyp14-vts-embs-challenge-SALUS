@@ -2,11 +2,13 @@
 // the app keeps.
 
 import { useState } from 'react';
-import { Button, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput } from 'react-native';
 
 import { useLink, useLinkSnapshot } from '../link/LinkContext';
 import { type PairingError, parsePairingUrl } from '../protocol/pairing';
 import { homeView } from '../state/view';
+import { BigButton, Card } from '../ui/Card';
+import { colors, radius, space, tap, type } from '../ui/theme';
 import { QrScanner } from './QrScanner';
 
 const WHY_REFUSED: Record<PairingError, string> = {
@@ -47,18 +49,19 @@ export function LinkScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <Text style={styles.status}>{view.connection}</Text>
       {view.hint !== null && <Text style={styles.problem}>{view.hint}</Text>}
 
       {paired ? (
-        <Button title="Unpair" onPress={() => link.unpair()} />
+        <BigButton title="Unpair" tone="plain" onPress={() => link.unpair()} />
       ) : scanning ? (
         <QrScanner onText={tryPair} onClose={() => setScanning(false)} />
       ) : (
         <>
-          <Button title="Scan the QR code on the laptop" onPress={() => setScanning(true)} />
-          <Text>Or paste the address printed under the QR code:</Text>
+          <Text style={styles.tip}>Put the phone and the laptop on the same Wi-Fi first.</Text>
+          <BigButton title="Scan the QR code on the laptop" large onPress={() => setScanning(true)} />
+          <Text style={styles.text}>Or paste the address printed under the QR code:</Text>
           <TextInput
             accessibilityLabel="Pairing address"
             value={text}
@@ -71,21 +74,38 @@ export function LinkScreen() {
             importantForAutofill="no"
             style={styles.input}
           />
-          <Button title="Connect" onPress={() => tryPair(text)} />
+          <BigButton title="Connect" onPress={() => tryPair(text)} />
         </>
       )}
       {problem !== null && <Text style={styles.problem}>{problem}</Text>}
 
-      <Text style={styles.heading}>What this app stores</Text>
-      <Text>{STORED}</Text>
+      <Card style={styles.stored}>
+        <Text accessibilityRole="header" style={styles.heading}>
+          What this app stores
+        </Text>
+        <Text style={styles.text}>{STORED}</Text>
+      </Card>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 16, gap: 12 },
-  status: { fontSize: 18 },
-  input: { borderWidth: 1, borderColor: '#888888', padding: 8, fontSize: 16 },
-  problem: { color: '#b91c1c', fontSize: 15 },
-  heading: { fontSize: 16, fontWeight: 'bold', marginTop: 12 },
+  scroll: { backgroundColor: colors.background },
+  page: { padding: space.l, gap: space.m },
+  status: { fontSize: type.bodyLarge, fontWeight: '600', color: colors.text },
+  tip: { fontSize: type.body, color: colors.secondary },
+  text: { fontSize: type.body, color: colors.text, lineHeight: 22 },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+    borderRadius: radius.s,
+    padding: space.m,
+    minHeight: tap.min,
+    fontSize: type.body,
+    color: colors.text,
+  },
+  problem: { color: colors.danger, fontSize: type.body },
+  stored: { marginTop: space.m },
+  heading: { fontSize: type.body, fontWeight: 'bold', color: colors.text },
 });

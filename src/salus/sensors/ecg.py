@@ -1,7 +1,7 @@
-"""Single-lead ECG: a synthetic chest-strap signal for the demo and the trained beat model.
+"""Single-lead ECG: a synthetic seat-belt signal for the demo and the trained beat model.
 
-SALUS has no ECG hardware: the MAX30102 and the phone give a pulse wave, not an ECG. This
-module exists for the bench demo, where a simulated chest strap streams ECG and the beat
+SALUS has no ECG hardware yet: the MAX30102 and the phone give a pulse wave, not an ECG. This
+module exists for the bench demo, where simulated seat-belt electrodes stream ECG and the beat
 model (models/ecg_rhythm, MIT-BIH, notebooks/salus_ecg_rhythm_t4.ipynb) labels every beat.
 Its result is a reading for the dashboard, the assistant and the emergency report only: it
 never feeds the fusion, so it can neither cause nor prevent a stop.
@@ -24,6 +24,8 @@ import cv2
 import numpy as np
 from scipy.signal import butter, sosfiltfilt
 
+from salus.protocol.sealed import EcgRhythm
+
 log = logging.getLogger(__name__)
 
 FS = 360.0  # MIT-BIH sample rate, the model's input rate
@@ -32,6 +34,8 @@ CLASSES = ("N", "S", "V", "F", "Q")
 SUMMARY_S = 30.0  # beats summarised over the last 30 s
 HR_WINDOW_S = 10.0
 MIN_BEATS_FOR_SHARE = 5
+FREQUENT_V_PCT = 10.0  # ventricular share (30 s) reported as frequent ventricular beats
+NO_BEAT_S = 5.0  # beats seen before, none for this long: "no beats"
 LOCAL_RR_BEATS = 10
 MODEL_DIR = Path(__file__).resolve().parents[3] / "models" / "ecg_rhythm"
 ONNX_FILE = "salus_ecg_cnn.onnx"
@@ -132,6 +136,19 @@ class EcgSummary:
     beats: int
     counts: dict[str, int]
     hr_bpm: float | None
+    since_last_beat_s: float | None = None  # None: no beat seen yet
+
+    @property
+    def rhythm(self) -> EcgRhythm:
+        """The verdict for the emergency report. Never a stop decision (see module doc)."""
+        if self.since_last_beat_s is None:
+            return EcgRhythm.NOT_MEASURED
+        if self.since_last_beat_s > NO_BEAT_S:
+            return EcgRhythm.NO_BEATS
+        share = self.ventricular_pct
+        if share is None:
+            return EcgRhythm.NOT_MEASURED
+        return EcgRhythm.FREQUENT_VENTRICULAR if share >= FREQUENT_V_PCT else EcgRhythm.NORMAL_BEATS
 
     @property
     def ventricular_pct(self) -> float | None:
@@ -147,13 +164,22 @@ class EcgMonitor:
     def __init__(self, model: BeatModel) -> None:
         self._model = model
         self._beats: deque[tuple[float, str]] = deque()
+        self._last_beat: float | None = None  # newest beat already summarised (<= now)
 
-    def push(self, seg: EcgSegment, t0: float) -> None:
-        """Label a segment whose sample 0 is at DMS time t0."""
+    def push(self, seg: EcgSegment, t0: float, since: float | None = None) -> None:
+        """Label a segment whose sample 0 is at DMS time t0. With `since`, the segment replaces
+        every beat from that time on (the demo retelling its story live)."""
+        if since is not None:
+            self._beats = deque(b for b in self._beats if b[0] < since)
         for idx, label in classify_segment(self._model, seg):
-            self._beats.append((t0 + idx / FS, label))
+            t = t0 + idx / FS
+            if since is None or t >= since:
+                self._beats.append((t, label))
 
     def summary(self, now: float) -> EcgSummary:
+        due = [t for t, _ in self._beats if t <= now]
+        if due:  # before old beats are dropped, so a long pause still reads as "no beats"
+            self._last_beat = max(due[-1], self._last_beat or due[-1])
         while self._beats and self._beats[0][0] < now - SUMMARY_S:
             self._beats.popleft()
         recent = [b for b in self._beats if b[0] <= now]
@@ -161,4 +187,5 @@ class EcgMonitor:
         latest = [t for t, _ in recent if t >= now - HR_WINDOW_S]  # rate from the last 10 s only
         span = latest[-1] - latest[0] if len(latest) > 1 else 0.0
         hr = 60.0 * (len(latest) - 1) / span if span > 0 else None
-        return EcgSummary(len(recent), counts, hr)
+        age = None if self._last_beat is None else now - self._last_beat
+        return EcgSummary(len(recent), counts, hr, age)
